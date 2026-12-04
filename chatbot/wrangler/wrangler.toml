@@ -1,0 +1,54 @@
+name = "ai-automation-chat"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+
+# KV namespace ids are filled in at deploy time. Run:
+#   wrangler kv namespace create ai-automation-bookings
+#   wrangler kv namespace create ai-automation-limits
+# then replace the placeholder ids below with the real ids.
+# FILL AT DEPLOY TIME.
+[[kv_namespaces]]
+binding = "BOOKINGS"
+id = "FILL AT DEPLOY TIME"
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "FILL AT DEPLOY TIME"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Pricing. All amounts here are USD and server-side only. The Worker
+# converts them to whole EGP and the visitor only ever sees the EGP number.
+# Single session price for weak-currency countries (1 USD buys more than
+# 1 unit of the local currency, e.g. Egypt and most Arab/African/Asian
+# countries). The tier is decided inside the Worker from a country table.
+PRICE_SINGLE_USD_WEAK = "5"
+# Single session price for strong-currency countries (Gulf, Eurozone, UK,
+# Switzerland, US, and others where 1 USD buys less than 1 local unit).
+PRICE_SINGLE_USD_STRONG = "33"
+# Full course price = single session price times this session count.
+FULL_COURSE_SESSIONS = "8"
+# USD to EGP rate used for the conversion. Checked 2026-12-05: 1 USD is
+# about 53.9 EGP. Update this value when the rate moves, then redeploy.
+USD_EGP_RATE = "53.9"
+# Currency the visitor sees. Always EGP.
+CURRENCY = "EGP"
+# The owner's known Vodafone Cash number from his other courses.
+VODAFONE_CASH_NUMBER = "01227682314"
+# InstaPay address. This is the owner's phone number, shown as "انستا باي: 01143696699".
+INSTAPAY_ADDRESS = "01143696699"
+
+# Video playback source. "repo-test" serves the throwaway test clips from
+# the repo (videos/test/session-N.mp4). When the real videos arrive, set
+# this to "r2" and add the private R2 bucket binding below, then redeploy.
+# The Worker then reads the real clips from R2 and the player still only
+# ever sees the /stream URL.
+VIDEO_SOURCE = "repo-test"
+
+# R2 bucket for the real course videos. Add this binding when the real
+# videos are ready and VIDEO_SOURCE is switched to "r2".
+# [[r2_buckets]]
+# binding = "VIDEOS"
+# bucket_name = "FILL AT DEPLOY TIME"
