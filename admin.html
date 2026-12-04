@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم AI Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B2A4A; --ocean:#0E5A8A; --aqua:#2FB6C9; --gold:#E8B44A; --white:#FFFFFF;
+    --bg:#F4F7FB; --ink:#12233F; --muted:#5B6B85; --line:#E6EBF2;
+    --green:#1E9E5A; --green-bg:#E7F6EE; --red:#C0392B; --red-bg:#FDECEA;
+    --amber:#B7791F; --amber-bg:#FDF3DC; --radius:14px; --radius-lg:22px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Cairo", "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  html[lang="en"] body{ font-family:"Inter", "Segoe UI", Arial, sans-serif; }
+  a{ color:var(--ocean); }
+  button{ font-family:inherit; cursor:pointer; }
+  button:focus-visible, a:focus-visible{ outline:2px solid var(--aqua); outline-offset:2px; }
+
+  /* ---------- Auth gate ---------- */
+  .auth-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth-card{ background:#fff; border-radius:var(--radius-lg); box-shadow:0 8px 30px rgba(11,42,74,.12); padding:32px 28px; max-width:440px; width:100%; text-align:center; }
+  .auth-card h1{ margin:0 0 8px; font-size:22px; color:var(--navy); }
+  .auth-card p{ color:var(--muted); font-size:14px; line-height:1.7; }
+  .auth-card .brand-mark{ display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg, var(--navy), var(--ocean)); color:#fff; font-size:28px; font-weight:800; margin-bottom:12px; }
+  #googleBtn{ display:flex; justify-content:center; margin:18px 0 8px; }
+  .err{ color:var(--red); font-weight:700; font-size:14px; }
+  .muted{ color:var(--muted); font-size:13px; }
+
+  /* ---------- Shell ---------- */
+  .shell{ display:none; min-height:100vh; }
+  .shell.on{ display:flex; }
+  .sidebar{ width:240px; flex-shrink:0; background:var(--navy); color:#fff; display:flex; flex-direction:column; padding:20px 14px; position:sticky; top:0; height:100vh; }
+  .side-brand{ display:flex; align-items:center; gap:10px; padding:6px 10px 18px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .side-brand .mark{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, var(--ocean), var(--aqua)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; }
+  .side-brand b{ font-size:17px; }
+  .side-nav{ display:flex; flex-direction:column; gap:4px; margin-top:16px; }
+  .side-nav button{ display:flex; align-items:center; gap:10px; background:none; border:none; color:#CFDAE8; font-size:15px; font-weight:600; text-align:start; padding:11px 12px; border-radius:12px; }
+  .side-nav button svg{ width:20px; height:20px; flex-shrink:0; }
+  .side-nav button:hover{ background:rgba(255,255,255,.08); color:#fff; }
+  .side-nav button.active{ background:rgba(47,182,201,.22); color:#fff; }
+  .side-foot{ margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px 10px 0; border-top:1px solid rgba(255,255,255,.12); }
+  .side-foot .avatar{ width:36px; height:36px; border-radius:50%; background:var(--gold); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .side-foot b{ font-size:14px; display:block; }
+  .side-foot span{ font-size:12px; color:#9FB2C8; }
+  .side-foot .signout{ margin-inline-start:auto; background:none; border:1px solid rgba(255,255,255,.3); color:#fff; border-radius:10px; padding:6px 10px; font-size:12px; }
+
+  .main{ flex:1; min-width:0; padding:24px; }
+  .topbar{ display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+  .topbar h1{ margin:0; font-size:22px; color:var(--navy); flex:1; }
+  .lang-switch{ display:flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .lang-switch button{ border:none; background:none; padding:6px 14px; border-radius:999px; font-weight:700; font-size:13px; color:var(--muted); }
+  .lang-switch button.is-active{ background:var(--navy); color:#fff; }
+
+  /* ---------- Stats ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:18px; }
+  .stat{ background:#fff; border-radius:var(--radius); padding:18px; box-shadow:0 2px 12px rgba(11,42,74,.07); }
+  .stat .label{ font-size:13px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+  .stat .label .ic{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#EAF4F8; color:var(--ocean); }
+  .stat .label .ic svg{ width:19px; height:19px; }
+  .stat b{ display:block; font-size:30px; color:var(--navy); margin-top:6px; line-height:1.1; }
+  .stat span.sub{ font-size:13px; color:var(--green); font-weight:600; }
+
+  /* ---------- Cards, table ---------- */
+  .card{ background:#fff; border-radius:var(--radius); box-shadow:0 2px 12px rgba(11,42,74,.07); padding:18px; margin-bottom:16px; }
+  .card h2{ margin:0; font-size:17px; color:var(--navy); }
+  .tabs{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tab{ border:1px solid var(--line); background:#fff; color:var(--muted); font-weight:700; font-size:13px; padding:7px 14px; border-radius:999px; }
+  .tab.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .tab.pending.active{ background:var(--gold); border-color:var(--gold); color:var(--navy); }
+  .tab.approved.active{ background:var(--green); border-color:var(--green); color:#fff; }
+  .tab.rejected.active{ background:var(--red); border-color:var(--red); color:#fff; }
+  .table-wrap{ overflow-x:auto; margin-top:12px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; min-width:640px; }
+  th, td{ padding:11px 8px; border-bottom:1px solid var(--line); text-align:start; vertical-align:middle; }
+  th{ color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  tr.row{ cursor:pointer; }
+  tr.row:hover{ background:#F2F7FB; }
+  tr.row.active{ background:#EAF4F8; }
+  .who b{ display:block; }
+  .who span{ font-size:12px; color:var(--muted); direction:ltr; display:block; }
+  .pill{ display:inline-block; font-size:12px; font-weight:700; padding:4px 11px; border-radius:999px; }
+  .pill.pending{ background:var(--amber-bg); color:var(--amber); }
+  .pill.approved{ background:var(--green-bg); color:var(--green); }
+  .pill.rejected{ background:var(--red-bg); color:var(--red); }
+  .ai{ font-weight:700; font-size:13px; white-space:nowrap; }
+  .ai .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-inline-end:5px; }
+  .ai.verified{ color:var(--green); } .ai.verified .dot{ background:var(--green); }
+  .ai.reviewing{ color:var(--amber); } .ai.reviewing .dot{ background:var(--amber); }
+  .ai.mismatch{ color:var(--amber); } .ai.mismatch .dot{ background:var(--amber); }
+  .ai.duplicate{ color:var(--red); } .ai.duplicate .dot{ background:var(--red); }
+  .empty{ text-align:center; color:var(--muted); padding:34px 12px; font-size:15px; }
+  .btn{ border:none; border-radius:12px; font-weight:700; font-size:14px; padding:10px 18px; }
+  .btn-gold{ background:var(--gold); color:var(--navy); }
+  .btn-green{ background:var(--green); color:#fff; }
+  .btn-red-outline{ background:#fff; color:var(--red); border:1.5px solid rgba(192,57,43,.45); }
+  .btn-navy{ background:var(--navy); color:#fff; }
+  .btn-ghost{ background:#fff; color:var(--ocean); border:1px solid rgba(14,90,138,.35); }
+  .btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+  /* ---------- Detail panel ---------- */
+  .detail-grid{ display:grid; grid-template-columns:1fr 340px; gap:16px; align-items:start; }
+  .pay-box{ background:#EFF6FA; border-radius:var(--radius); padding:16px; margin-top:12px; }
+  .pay-box .method{ font-weight:700; color:var(--ocean); }
+  .pay-box .amount{ font-size:26px; font-weight:800; color:var(--navy); margin:4px 0; }
+  .pay-box .meta{ font-size:13px; color:var(--muted); line-height:1.8; }
+  .shot{ margin-top:14px; }
+  .shot img{ max-width:100%; border-radius:12px; border:1px solid var(--line); display:block; }
+  .ai-box{ border:1.5px solid #CDEEDD; background:#F4FBF7; border-radius:var(--radius); padding:14px 16px; margin-top:14px; }
+  .ai-box h3{ margin:0 0 10px; font-size:15px; color:var(--green); }
+  .ai-row{ display:flex; justify-content:space-between; font-size:14px; padding:5px 0; }
+  .ai-row .ok{ color:var(--green); font-weight:700; }
+  .ai-row .bad{ color:var(--red); font-weight:700; }
+  .actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .actions .btn{ flex:1; min-width:120px; }
+  .approve-note{ font-size:13px; color:var(--muted); margin-top:12px; line-height:1.7; }
+  .note-item{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:8px; background:#FBFCFE; font-size:14px; }
+  .note-item time{ display:block; font-size:12px; color:var(--muted); margin-top:4px; }
+
+  /* ---------- Videos / audit ---------- */
+  .video-row{ display:flex; align-items:center; gap:12px; padding:13px 4px; border-bottom:1px solid var(--line); }
+  .video-row:last-child{ border-bottom:none; }
+  .video-row .num{ width:30px; height:30px; border-radius:50%; background:#EAF4F8; color:var(--ocean); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex-shrink:0; }
+  .video-row .t{ flex:1; }
+  .video-row .t b{ display:block; font-size:15px; }
+  .video-row .t span{ font-size:12px; color:var(--muted); }
+  .switch{ position:relative; width:46px; height:26px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .switch .track{ position:absolute; inset:0; background:#CBD5E1; border-radius:999px; transition:.2s; }
+  .switch .track:before{ content:""; position:absolute; width:20px; height:20px; border-radius:50%; background:#fff; top:3px; inset-inline-start:3px; transition:.2s; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .switch input:checked + .track{ background:var(--green); }
+  .switch input:checked + .track:before{ transform:translateX(-20px); }
+  html[dir="ltr"] .switch input:checked + .track:before{ transform:translateX(20px); }
+  .audit-row{ display:flex; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line); font-size:14px; align-items:baseline; }
+  .audit-row:last-child{ border-bottom:none; }
+  .audit-row time{ color:var(--muted); font-size:12px; white-space:nowrap; }
+  .audit-row b{ color:var(--navy); }
+
+  .toast{ position:fixed; bottom:20px; inset-inline-start:50%; transform:translateX(50%); background:var(--navy); color:#fff; padding:11px 20px; border-radius:12px; font-size:14px; font-weight:600; box-shadow:0 8px 24px rgba(11,42,74,.3); display:none; z-index:50; }
+  html[dir="ltr"] .toast{ transform:translateX(-50%); }
+
+  @media (max-width: 900px){
+    .shell{ flex-direction:column; }
+    .sidebar{ width:100%; height:auto; position:static; flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px; }
+    .side-brand{ border-bottom:none; padding:0; }
+    .side-nav{ flex-direction:row; flex-wrap:wrap; margin-top:0; margin-inline-start:8px; }
+    .side-foot{ margin-top:0; border-top:none; padding:0; margin-inline-start:auto; }
+    .stats{ grid-template-columns:repeat(2, 1fr); }
+    .detail-grid{ grid-template-columns:1fr; }
+    .main{ padding:16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Auth gate ===== -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-card">
+    <span class="brand-mark" aria-hidden="true">~</span>
+    <h1 data-i18n="authTitle">لوحة تحكم AI Automation</h1>
+    <p data-i18n="authSub">سجّل دخولك بحساب جوجل الخاص بالأدمن عشان تشوف الحجوزات والموافقات.</p>
+    <div id="googleBtn"></div>
+    <p id="authMsg" class="err"></p>
+    <p class="muted" data-i18n="authNote">الدخول مسموح لحساب الأدمن بس. باقي الحسابات هتشوف رسالة "مش مسموح".</p>
+  </div>
+</div>
+
+<!-- ===== Dashboard shell ===== -->
+<div class="shell" id="shell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <span class="mark" aria-hidden="true">~</span>
+      <b>AI Automation</b>
+    </div>
+    <nav class="side-nav" id="sideNav" aria-label="Admin">
+      <button type="button" data-tab="overview" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span data-i18n="navOverview">نظرة عامة</span>
+      </button>
+      <button type="button" data-tab="bookings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+        <span data-i18n="navBookings">الحجوزات</span>
+      </button>
+      <button type="button" data-tab="videos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+        <span data-i18n="navVideos">فيديوهات الكورس</span>
+      </button>
+      <button type="button" data-tab="messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <span data-i18n="navMessages">الرسائل</span>
+      </button>
+      <button type="button" data-tab="access">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span data-i18n="navAccess">الوصول</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <span class="avatar" aria-hidden="true">M</span>
+      <div><b>Mahmoud</b><span data-i18n="ownerRole">م. محمود حزه</span></div>
+      <button type="button" class="signout" id="signOutBtn" data-i18n="signOut">خروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 data-i18n="pageTitle">لوحة تحكم AI Automation</h1>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-option="ar">عربي</button>
+        <button type="button" data-lang-option="en">EN</button>
+      </div>
+    </div>
+
+    <p id="loadErr" class="err" style="display:none"></p>
+
+    <!-- Overview -->
+    <section id="tab-overview">
+      <div class="stats">
+        <div class="stat">
+          <div class="label"><span data-i18n="statTotal">إجمالي الحجوزات</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span></div>
+          <b id="statTotal">0</b>
+          <span class="sub" id="statTotalSub"></span>
+        </div>
+        <div class="stat">
+          <div class="label"><span data-i18n="statRevenue">الإيراد</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span></div>
+          <b id="statRevenue">0</b>
+          <span class="sub" id="statRevenueSub"></span>
+        </div>
+        <div class="stat">
+          <div class="label"><span data-i18n="statPending">في انتظار المراجعة</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+          <b id="statPending">0</b>
+          <span class="sub" id="statPendingSub"></span>
+        </div>
+        <div class="stat">
+          <div class="label"><span data-i18n="statAi">تحقق تلقائي بالذكاء الاصطناعي</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></span></div>
+          <b id="statAi">0%</b>
+          <span class="sub" id="statAiSub"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="recentTitle">أحدث الحجوزات</h2>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th data-i18n="colStudent">الطالب</th><th data-i18n="colPlan">الخطة</th>
+            <th data-i18n="colAmount">المبلغ</th><th data-i18n="colStatus">الحالة</th>
+            <th data-i18n="colAi">فحص الذكاء الاصطناعي</th><th data-i18n="colSubmitted">تاريخ الإرسال</th>
+          </tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table></div>
+        <p id="recentEmpty" class="empty" style="display:none" data-i18n="noBookings">لسه مفيش حجوزات. أول ما حد يحجز هتظهر هنا.</p>
+      </div>
+    </section>
+
+    <!-- Bookings -->
+    <section id="tab-bookings" style="display:none">
+      <div class="card">
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <h2 style="flex:1" data-i18n="bookingsTitle">الحجوزات</h2>
+          <div class="tabs" id="statusTabs" role="tablist">
+            <button type="button" class="tab active" data-status="all"><span data-i18n="tabAll">الكل</span> <span id="countAll"></span></button>
+            <button type="button" class="tab pending" data-status="pending"><span data-i18n="tabPending">في الانتظار</span> <span id="countPending"></span></button>
+            <button type="button" class="tab approved" data-status="approved"><span data-i18n="tabApproved">مقبول</span> <span id="countApproved"></span></button>
+            <button type="button" class="tab rejected" data-status="rejected"><span data-i18n="tabRejected">مرفوض</span> <span id="countRejected"></span></button>
+          </div>
+          <button type="button" class="btn btn-ghost" id="refreshBtn" data-i18n="refresh">تحديث</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th data-i18n="colStudent">الطالب</th><th data-i18n="colPlan">الخطة</th>
+            <th data-i18n="colAmount">المبلغ</th><th data-i18n="colStatus">الحالة</th>
+            <th data-i18n="colAi">فحص الذكاء الاصطناعي</th><th data-i18n="colSubmitted">تاريخ الإرسال</th>
+          </tr></thead>
+          <tbody id="bookingsBody"></tbody>
+        </table></div>
+        <p id="bookingsEmpty" class="empty" style="display:none" data-i18n="noBookingsFilter">مفيش حجوزات في التصنيف ده.</p>
+      </div>
+
+      <div class="card" id="detailCard" style="display:none">
+        <div class="detail-grid">
+          <div>
+            <h2 id="detailName"></h2>
+            <p class="muted" id="detailRef" style="margin:4px 0 0"></p>
+            <div class="pay-box">
+              <span class="method" id="detailMethod"></span>
+              <div class="amount" id="detailAmount"></div>
+              <div class="meta" id="detailMeta"></div>
+            </div>
+            <div class="shot">
+              <h3 style="font-size:14px; color:var(--muted); margin:0 0 8px" data-i18n="shotTitle">سكرين شوت التحويل</h3>
+              <div id="shotWrap"></div>
+            </div>
+          </div>
+          <div>
+            <div class="ai-box">
+              <h3 data-i18n="aiTitle">تحقق الذكاء الاصطناعي</h3>
+              <div id="aiRows"></div>
+              <div class="ai-row"><b data-i18n="aiConfidence">الثقة</b><b id="aiConf"></b></div>
+              <p class="muted" id="aiReason" style="margin:8px 0 0; font-size:13px"></p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-green" id="approveBtn" data-i18n="approve">موافقة</button>
+              <button type="button" class="btn btn-red-outline" id="rejectBtn" data-i18n="reject">رفض</button>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-navy" id="grantBtn" data-i18n="grant">فتح الوصول</button>
+              <button type="button" class="btn btn-ghost" id="noteBtn" data-i18n="notes">ملاحظات</button>
+            </div>
+            <p class="approve-note" data-i18n="approveNote">الموافقة بتفتح مكتبة الفيديوهات وبتبعت للطالب رسالة واتساب.</p>
+            <div id="notesList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Videos -->
+    <section id="tab-videos" style="display:none">
+      <div class="card">
+        <h2 data-i18n="videosTitle">فيديوهات الكورس</h2>
+        <p class="muted" data-i18n="videosSub">حدد الجلسات المنشورة للطلاب. الفيديوهات نفسها بتتضاف من السيرفر، ومفيش لينك ملف عام هنا.</p>
+        <p class="muted" id="videosReadonly" style="display:none" data-i18n="videosReadonly">تعديل النشر مش متاح دلوقتي، القايمة للعرض بس. جرّب تاني بعدين.</p>
+        <div id="videosList"></div>
+      </div>
+    </section>
+
+    <!-- Messages / audit -->
+    <section id="tab-messages" style="display:none">
+      <div class="card">
+        <h2 data-i18n="auditTitle">سجل الأحداث</h2>
+        <p class="muted" data-i18n="auditSub">كل حركة على الحجوزات متسجلة بالتاريخ والوقت واسم اللي عملها.</p>
+        <div id="auditList"></div>
+        <p id="auditEmpty" class="empty" style="display:none" data-i18n="noAudit">لسه مفيش أحداث مسجلة.</p>
+      </div>
+    </section>
+
+    <!-- Access -->
+    <section id="tab-access" style="display:none">
+      <div class="card">
+        <h2 data-i18n="accessTitle">الوصول للكورس</h2>
+        <p class="muted" data-i18n="accessSub">الطلاب اللي اتفتح لهم الكورس، والجلسات المتاحة لكل واحد فيهم.</p>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th data-i18n="colStudent">الطالب</th><th data-i18n="colPlan">الخطة</th>
+            <th data-i18n="colSessions">الجلسات المتاحة</th><th data-i18n="colStatus">الحالة</th>
+          </tr></thead>
+          <tbody id="accessBody"></tbody>
+        </table></div>
+        <p id="accessEmpty" class="empty" style="display:none" data-i18n="noAccess">لسه مفيش حد اتفتح له الوصول.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+  "use strict";
+  var API = "https://ai-automation-chat.shipopt-calc.workers.dev";
+  var GOOGLE_CLIENT_ID = "479303717530-jsmngnpu2hd7jhsc8rbnarpugtnm1agr.apps.googleusercontent.com";
+  var ADMIN_EMAIL = "mahmoudahezza@gmail.com";
+  var TOKEN_KEY = "ai_automation_google_token";
+  var LANG_KEY = "lang";
+
+  /* ---------- Sessions (titles only; videos come from the Worker) ---------- */
+  var SESSIONS = [
+    { id: 1, ar: "التفعيل وإرسال الإيميلات (١)", en: "Activation and Sending Emails (Part 1)" },
+    { id: 2, ar: "إرسال الإيميلات (٢)", en: "Sending Emails (Part 2)" },
+    { id: 3, ar: "أتمتة السوشيال ميديا", en: "Social Media Automation" },
+    { id: 4, ar: "صناعة الشات بوت وأتمتته", en: "Chatbot Creation and Automation" },
+    { id: 5, ar: "المحتوى والنشر التلقائي", en: "Automated Content and Publishing" },
+    { id: 6, ar: "تطوير المواقع Full-Stack", en: "Full-Stack Web Development" },
+    { id: 7, ar: "ربط الدومين ورفع المشروع", en: "Domain Setup and Project Upload" },
+    { id: 8, ar: "تطبيقات متقدمة + ١ مليار توكن", en: "Advanced Projects + 1 Billion Tokens" }
+  ];
+
+  /* ---------- Copy ---------- */
+  var I18N = {
+    ar: {
+      authTitle: "لوحة تحكم AI Automation",
+      authSub: "سجّل دخولك بحساب جوجل الخاص بالأدمن عشان تشوف الحجوزات والموافقات.",
+      authNote: "الدخول مسموح لحساب الأدمن بس. باقي الحسابات هتشوف رسالة \"مش مسموح\".",
+      navOverview: "نظرة عامة", navBookings: "الحجوزات", navVideos: "فيديوهات الكورس",
+      navMessages: "الرسائل", navAccess: "الوصول", ownerRole: "م. محمود حزه", signOut: "خروج",
+      pageTitle: "لوحة تحكم AI Automation",
+      statTotal: "إجمالي الحجوزات", statRevenue: "الإيراد", statPending: "في انتظار المراجعة",
+      statAi: "تحقق تلقائي بالذكاء الاصطناعي",
+      recentTitle: "أحدث الحجوزات",
+      bookingsTitle: "الحجوزات",
+      tabAll: "الكل", tabPending: "في الانتظار", tabApproved: "مقبول", tabRejected: "مرفوض",
+      refresh: "تحديث",
+      colStudent: "الطالب", colPlan: "الخطة", colAmount: "المبلغ", colStatus: "الحالة",
+      colAi: "فحص الذكاء الاصطناعي", colSubmitted: "تاريخ الإرسال", colSessions: "الجلسات المتاحة",
+      noBookings: "لسه مفيش حجوزات. أول ما حد يحجز هتظهر هنا.",
+      noBookingsFilter: "مفيش حجوزات في التصنيف ده.",
+      shotTitle: "سكرين شوت التحويل",
+      noShot: "لا توجد صورة مرفقة",
+      aiTitle: "تحقق الذكاء الاصطناعي",
+      aiAmount: "المبلغ مطابق", aiReceiver: "المستلم", aiRef: "المرجع غير مستخدم",
+      aiDate: "التاريخ", aiConfidence: "الثقة",
+      approve: "موافقة", reject: "رفض", grant: "فتح الوصول", notes: "ملاحظات",
+      approveNote: "الموافقة بتفتح مكتبة الفيديوهات وبتبعت للطالب رسالة واتساب.",
+      videosTitle: "فيديوهات الكورس",
+      videosSub: "حدد الجلسات المنشورة للطلاب. الفيديوهات نفسها بتتضاف من السيرفر، ومفيش لينك ملف عام هنا.",
+      videosReadonly: "تعديل النشر مش متاح دلوقتي، القايمة للعرض بس. جرّب تاني بعدين.",
+      published: "منشورة", unpublished: "مش منشورة",
+      auditTitle: "سجل الأحداث",
+      auditSub: "كل حركة على الحجوزات متسجلة بالتاريخ والوقت واسم اللي عملها.",
+      noAudit: "لسه مفيش أحداث مسجلة.",
+      accessTitle: "الوصول للكورس",
+      accessSub: "الطلاب اللي اتفتح لهم الكورس، والجلسات المتاحة لكل واحد فيهم.",
+      noAccess: "لسه مفيش حد اتفتح له الوصول.",
+      planFull: "الكورس كامل", planSingle: "جلسة واحدة",
+      statusPending: "في الانتظار", statusApproved: "مقبول", statusRejected: "مرفوض",
+      aiVerified: "تم التحقق", aiReviewing: "قيد المراجعة", aiMismatch: "عدم تطابق", aiDuplicate: "مرجع مكرر",
+      aiUnknown: "لم يتم الفحص",
+      ofReviewed: "من اللي اتراجعوا",
+      needAttention: "محتاجين مراجعة",
+      approvedRevenue: "من الحجوزات المقبولة",
+      thisWeek: "الأسبوع ده",
+      errConn: "حصلت مشكلة في الاتصال، جرّب تاني.",
+      errSession: "انتهت الجلسة، سجّل دخولك تاني.",
+      errForbidden: "الحساب ده مش أدمن، الدخول مسموح لحساب الأدمن بس.",
+      errLoad: "تعذّر تحميل البيانات.",
+      errAction: "تعذّرت العملية، جرّب تاني.",
+      okApproved: "تمت الموافقة على الحجز.",
+      okRejected: "تم رفض الحجز.",
+      okGranted: "تم فتح الوصول للطالب.",
+      okNote: "تم حفظ الملاحظة.",
+      okPublished: "تم تحديث حالة النشر.",
+      rejectReason: "سبب الرفض (اختياري):",
+      notePrompt: "اكتب الملاحظة:",
+      confirmApprove: "متأكد إنك عايز توافق على الحجز ده؟",
+      loading: "بيحمّل...",
+      sessionsAllowedAll: "كل الجلسات",
+      sessionsAllowedSome: "جلسات",
+      toLabel: "إلى", refLabel: "المرجع", dateLabel: "التاريخ",
+      unknown: "غير معروف", noName: "بدون اسم"
+    },
+    en: {
+      authTitle: "AI Automation Admin",
+      authSub: "Sign in with the admin Google account to see bookings and approvals.",
+      authNote: "Only the admin account can enter. Other accounts will see a \"not allowed\" message.",
+      navOverview: "Overview", navBookings: "Bookings", navVideos: "Course videos",
+      navMessages: "Messages", navAccess: "Access", ownerRole: "Eng. Mahmoud Hezza", signOut: "Sign out",
+      pageTitle: "AI Automation Admin",
+      statTotal: "Total bookings", statRevenue: "Revenue", statPending: "Pending review",
+      statAi: "AI auto-verified",
+      recentTitle: "Latest bookings",
+      bookingsTitle: "Bookings",
+      tabAll: "All", tabPending: "Pending", tabApproved: "Approved", tabRejected: "Rejected",
+      refresh: "Refresh",
+      colStudent: "Student", colPlan: "Plan", colAmount: "Amount", colStatus: "Status",
+      colAi: "AI check", colSubmitted: "Submitted", colSessions: "Sessions allowed",
+      noBookings: "No bookings yet. New bookings will show up here.",
+      noBookingsFilter: "No bookings in this category.",
+      shotTitle: "Transfer screenshot",
+      noShot: "No image attached",
+      aiTitle: "AI verification",
+      aiAmount: "Amount matches", aiReceiver: "Receiver", aiRef: "Reference unused",
+      aiDate: "Date", aiConfidence: "Confidence",
+      approve: "Approve", reject: "Reject", grant: "Grant access", notes: "Notes",
+      approveNote: "Approving unlocks the video library and sends the student a WhatsApp message.",
+      videosTitle: "Course videos",
+      videosSub: "Choose which sessions are published to students. The videos themselves are added server-side, and no public file link appears here.",
+      videosReadonly: "Publishing controls are not available right now, the list is read-only. Try again later.",
+      published: "Published", unpublished: "Not published",
+      auditTitle: "Activity log",
+      auditSub: "Every action on bookings is recorded with its time and who did it.",
+      noAudit: "No events recorded yet.",
+      accessTitle: "Course access",
+      accessSub: "Students who have been granted access, and the sessions available to each.",
+      noAccess: "Nobody has been granted access yet.",
+      planFull: "Full course", planSingle: "Single session",
+      statusPending: "Pending", statusApproved: "Approved", statusRejected: "Rejected",
+      aiVerified: "Verified", aiReviewing: "Reviewing", aiMismatch: "Mismatch", aiDuplicate: "Duplicate ref",
+      aiUnknown: "Not checked",
+      ofReviewed: "of reviewed",
+      needAttention: "need attention",
+      approvedRevenue: "from approved bookings",
+      thisWeek: "this week",
+      errConn: "Connection problem, try again.",
+      errSession: "Session expired, sign in again.",
+      errForbidden: "This account is not an admin, only the admin account can enter.",
+      errLoad: "Could not load the data.",
+      errAction: "The action failed, try again.",
+      okApproved: "Booking approved.",
+      okRejected: "Booking rejected.",
+      okGranted: "Access granted to the student.",
+      okNote: "Note saved.",
+      okPublished: "Publish status updated.",
+      rejectReason: "Rejection reason (optional):",
+      notePrompt: "Write the note:",
+      confirmApprove: "Are you sure you want to approve this booking?",
+      loading: "Loading...",
+      sessionsAllowedAll: "All sessions",
+      sessionsAllowedSome: "sessions",
+      toLabel: "To", refLabel: "Ref", dateLabel: "Date",
+      unknown: "Unknown", noName: "No name"
+    }
+  };
+
+  var lang = "ar";
+  var token = "";
+  var bookings = [];
+  var currentFilter = "all";
+  var selected = null;
+  var publishedMap = {};
+  var videosEditable = true;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key; }
+  function el(tag, text, cls){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function store(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function readStore(k, fb){ try{ var v = localStorage.getItem(k); return v === null ? fb : v; }catch(e){ return fb; } }
+  function toast(msg){
+    var box = $("toast"); box.textContent = msg; box.style.display = "block";
+    setTimeout(function(){ box.style.display = "none"; }, 3500);
+  }
+  function fmtTime(iso){
+    if(!iso) return "-";
+    try{ return new Date(iso).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { timeZone: "Africa/Cairo" }); }
+    catch(e){ return String(iso); }
+  }
+  function fmtMoney(amount, currency){
+    if(amount === undefined || amount === null || amount === "") return "-";
+    var n = Number(amount);
+    var s = isFinite(n) ? n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 }) : String(amount);
+    return currency ? (s + " " + currency) : s;
+  }
+  function statusOf(b){ return String(b.status || b.state || "pending").toLowerCase(); }
+  function planLabel(b){
+    var p = String(b.plan || b.planId || "").toLowerCase();
+    if(p.indexOf("single") !== -1 || p.indexOf("session") !== -1 && p.indexOf("full") === -1) return t("planSingle");
+    if(p) return p.indexOf("full") !== -1 ? t("planFull") : b.plan;
+    return t("planFull");
+  }
+  function aiOf(b){ return b.ai || b.verification || b.aiCheck || {}; }
+  function aiStatus(b){
+    var a = aiOf(b);
+    var s = String(a.status || a.result || "").toLowerCase();
+    if(s.indexOf("verif") !== -1 || s === "ok" || s === "pass") return "verified";
+    if(s.indexOf("duplic") !== -1) return "duplicate";
+    if(s.indexOf("mismatch") !== -1 || s.indexOf("fail") !== -1) return "mismatch";
+    if(a.confidence !== undefined && a.confidence !== null) return Number(a.confidence) >= 80 ? "verified" : "reviewing";
+    return "reviewing";
+  }
+  function aiLabel(b){
+    var a = aiOf(b), st = aiStatus(b), conf = a.confidence;
+    var pct = (conf !== undefined && conf !== null) ? (" " + Math.round(Number(conf) <= 1 ? Number(conf) * 100 : Number(conf)) + "%") : "";
+    if(st === "verified") return t("aiVerified") + pct;
+    if(st === "duplicate") return t("aiDuplicate");
+    if(st === "mismatch") return t("aiMismatch") + pct;
+    return t("aiReviewing") + (pct || "");
+  }
+
+  /* ---------- Language ---------- */
+  function applyLanguage(l){
+    lang = (l === "en") ? "en" : "ar";
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(function(n){
+      var k = n.getAttribute("data-i18n");
+      if(I18N[lang][k] !== undefined) n.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll("[data-lang-option]").forEach(function(n){
+      n.classList.toggle("is-active", n.getAttribute("data-lang-option") === lang);
+    });
+    store(LANG_KEY, lang);
+    renderBookings(); renderRecent(); renderVideos(); renderDetail();
+  }
+
+  /* ---------- API ---------- */
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({ "Authorization": "Bearer " + token }, opts.headers || {});
+    return fetch(API + path, opts);
+  }
+  function showAuth(msg){
+    token = "";
+    $("shell").classList.remove("on");
+    $("authWrap").style.display = "flex";
+    if(msg) $("authMsg").textContent = msg;
+  }
+  function showDash(){
+    $("authWrap").style.display = "none";
+    $("shell").classList.add("on");
+  }
+
+  async function loadBookings(){
+    $("loadErr").style.display = "none";
+    var r;
+    try{ r = await api("/bookings"); }
+    catch(e){ $("loadErr").textContent = t("errConn"); $("loadErr").style.display = "block"; return; }
+    if(r.status === 401){ showAuth(t("errSession")); return; }
+    if(r.status === 403){ showAuth(t("errForbidden")); return; }
+    if(!r.ok){ $("loadErr").textContent = t("errLoad"); $("loadErr").style.display = "block"; return; }
+    var j = await r.json().catch(function(){ return {}; });
+    bookings = j.bookings || j.items || j.data || [];
+    showDash();
+    renderStats(); renderBookings(); renderRecent(); renderAccess();
+  }
+
+  /* ---------- Stats ---------- */
+  function renderStats(){
+    var total = bookings.length;
+    var pending = bookings.filter(function(b){ return statusOf(b) === "pending"; }).length;
+    var approved = bookings.filter(function(b){ return statusOf(b) === "approved"; });
+    var revenue = 0, currency = "";
+    approved.forEach(function(b){
+      var a = Number(b.amount); if(isFinite(a)) revenue += a;
+      if(!currency && b.currency) currency = b.currency;
+    });
+    var reviewed = bookings.filter(function(b){ return aiOf(b).confidence !== undefined && aiOf(b).confidence !== null; });
+    var verified = reviewed.filter(function(b){ return aiStatus(b) === "verified"; }).length;
+    $("statTotal").textContent = total;
+    $("statTotalSub").textContent = "";
+    $("statRevenue").textContent = fmtMoney(revenue, currency);
+    $("statRevenueSub").textContent = t("approvedRevenue");
+    $("statPending").textContent = pending;
+    $("statPendingSub").textContent = pending ? (pending + " " + t("needAttention")) : "";
+    $("statAi").textContent = reviewed.length ? Math.round(verified / reviewed.length * 100) + "%" : "0%";
+    $("statAiSub").textContent = reviewed.length ? (t("ofReviewed") + " " + reviewed.length) : "";
+  }
+
+  /* ---------- Tables ---------- */
+  function rowFor(b){
+    var tr = el("tr", null, "row");
+    var whoTd = el("td");
+    var who = el("div", null, "who");
+    var wrap = el("div");
+    wrap.appendChild(el("b", b.name || b.studentName || t("noName")));
+    wrap.appendChild(el("span", b.email || ""));
+    who.appendChild(wrap);
+    whoTd.appendChild(who);
+    tr.appendChild(whoTd);
+    tr.appendChild(el("td", planLabel(b)));
+    tr.appendChild(el("td", fmtMoney(b.amount, b.currency)));
+    var stTd = el("td");
+    var pill = el("span", t("status" + statusOf(b).charAt(0).toUpperCase() + statusOf(b).slice(1)) || statusOf(b), "pill " + statusOf(b));
+    stTd.appendChild(pill);
+    tr.appendChild(stTd);
+    var aiTd = el("td");
+    var ai = el("span", null, "ai " + aiStatus(b));
+    var dot = el("span", null, "dot"); ai.appendChild(dot);
+    ai.appendChild(document.createTextNode(aiLabel(b)));
+    aiTd.appendChild(ai);
+    tr.appendChild(aiTd);
+    tr.appendChild(el("td", fmtTime(b.submittedAt || b.createdAt || b.date)));
+    tr.addEventListener("click", function(){ selectBooking(b, tr); });
+    return tr;
+  }
+  function renderRecent(){
+    var body = $("recentBody"); if(!body) return;
+    body.innerHTML = "";
+    var list = bookings.slice(0, 8);
+    $("recentEmpty").style.display = list.length ? "none" : "block";
+    list.forEach(function(b){ body.appendChild(rowFor(b)); });
+  }
+  function renderBookings(){
+    var body = $("bookingsBody"); if(!body) return;
+    var counts = { all: bookings.length, pending: 0, approved: 0, rejected: 0 };
+    bookings.forEach(function(b){ var s = statusOf(b); if(counts[s] !== undefined) counts[s]++; });
+    $("countAll").textContent = counts.all ? "(" + counts.all + ")" : "";
+    $("countPending").textContent = counts.pending ? "(" + counts.pending + ")" : "";
+    $("countApproved").textContent = counts.approved ? "(" + counts.approved + ")" : "";
+    $("countRejected").textContent = counts.rejected ? "(" + counts.rejected + ")" : "";
+    body.innerHTML = "";
+    var list = currentFilter === "all" ? bookings : bookings.filter(function(b){ return statusOf(b) === currentFilter; });
+    $("bookingsEmpty").style.display = list.length ? "none" : "block";
+    list.forEach(function(b){ body.appendChild(rowFor(b)); });
+  }
+  function renderAccess(){
+    var body = $("accessBody"); if(!body) return;
+    body.innerHTML = "";
+    var list = bookings.filter(function(b){
+      return b.accessGranted === true || b.access === true || statusOf(b) === "approved";
+    });
+    $("accessEmpty").style.display = list.length ? "none" : "block";
+    list.forEach(function(b){
+      var tr = el("tr");
+      var whoTd = el("td");
+      var who = el("div", null, "who");
+      var wrap = el("div");
+      wrap.appendChild(el("b", b.name || b.studentName || t("noName")));
+      wrap.appendChild(el("span", b.email || ""));
+      who.appendChild(wrap); whoTd.appendChild(who);
+      tr.appendChild(whoTd);
+      tr.appendChild(el("td", planLabel(b)));
+      var allowed = b.sessionsAllowed;
+      tr.appendChild(el("td", (allowed === 8 || allowed === "all" || !allowed) ? t("sessionsAllowedAll") : (allowed + " " + t("sessionsAllowedSome"))));
+      var stTd = el("td");
+      stTd.appendChild(el("span", t("statusApproved"), "pill approved"));
+      tr.appendChild(stTd);
+      body.appendChild(tr);
+    });
+  }
+
+  /* ---------- Detail panel ---------- */
+  function selectBooking(b, tr){
+    selected = b;
+    document.querySelectorAll("#bookingsBody tr, #recentBody tr").forEach(function(x){ x.classList.remove("active"); });
+    if(tr) tr.classList.add("active");
+    renderDetail();
+    $("detailCard").style.display = "block";
+    $("detailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function checkRow(label, value, ok){
+    var row = el("div", null, "ai-row");
+    row.appendChild(el("span", label));
+    row.appendChild(el("span", value, ok === true ? "ok" : (ok === false ? "bad" : "")));
+    return row;
+  }
+  function renderDetail(){
+    if(!selected) return;
+    var b = selected, a = aiOf(b);
+    $("detailName").textContent = b.name || b.studentName || t("noName");
+    $("detailRef").textContent = (b.orderRef ? ("#" + b.orderRef) : "") + " · " + planLabel(b);
+    $("detailMethod").textContent = b.paymentMethod || b.method || t("unknown");
+    $("detailAmount").textContent = fmtMoney(b.amount, b.currency);
+    $("detailMeta").textContent =
+      t("toLabel") + ": " + (b.destination || b.receiver || t("unknown")) + "  ·  " +
+      t("refLabel") + ": " + (b.reference || b.ref || "-") + "  ·  " +
+      t("dateLabel") + ": " + fmtTime(b.paymentDate || b.submittedAt || b.createdAt);
+    renderShot(b);
+    var rows = $("aiRows"); rows.innerHTML = "";
+    rows.appendChild(checkRow(t("aiAmount"), a.amountMatches === true ? "✓ " + fmtMoney(a.amount !== undefined ? a.amount : b.amount, a.currency || b.currency) : (a.amountMatches === false ? "✗" : "-"), a.amountMatches));
+    rows.appendChild(checkRow(t("aiReceiver"), a.receiverMatches === true ? "✓ " + t("aiVerified").toLowerCase() : (a.receiverMatches === false ? "✗" : "-"), a.receiverMatches));
+    rows.appendChild(checkRow(t("aiRef"), a.referenceUnused === true ? "✓ " + t("aiVerified").toLowerCase() : (a.referenceUnused === false ? "✗ " + t("aiDuplicate") : "-"), a.referenceUnused));
+    rows.appendChild(checkRow(t("aiDate"), a.dateRecent === true ? "✓ " + (a.dateSeen || t("aiVerified").toLowerCase()) : (a.dateRecent === false ? "✗" : "-"), a.dateRecent));
+    var conf = a.confidence;
+    $("aiConf").textContent = (conf !== undefined && conf !== null) ? Math.round(Number(conf) <= 1 ? Number(conf) * 100 : Number(conf)) + "%" : "-";
+    $("aiReason").textContent = a.reason || "";
+    renderNotes(b);
+  }
+  function renderShot(b){
+    var wrap = $("shotWrap"); wrap.innerHTML = "";
+    var src = b.screenshotDataUrl || b.screenshot || b.image || b.imageData || "";
+    if(typeof src === "string" && src.indexOf("data:") === 0){
+      var img = el("img"); img.src = src; img.alt = t("shotTitle");
+      wrap.appendChild(img); return;
+    }
+    if(src){
+      // Stored privately on the Worker, served only to the admin with a Bearer token.
+      fetch(API + "/screenshot?orderRef=" + encodeURIComponent(b.orderRef || ""), { headers: { "Authorization": "Bearer " + token } })
+        .then(function(r){ if(!r.ok) throw new Error("no image"); return r.blob(); })
+        .then(function(blob){
+          var url = URL.createObjectURL(blob);
+          var img2 = el("img"); img2.src = url; img2.alt = t("shotTitle");
+          wrap.innerHTML = ""; wrap.appendChild(img2);
+        })
+        .catch(function(){ wrap.appendChild(el("p", t("noShot"), "muted")); });
+      return;
+    }
+    wrap.appendChild(el("p", t("noShot"), "muted"));
+  }
+  function renderNotes(b){
+    var list = $("notesList"); list.innerHTML = "";
+    var notes = b.notes || [];
+    notes.forEach(function(n){
+      var box = el("div", null, "note-item");
+      box.appendChild(el("div", (typeof n === "string") ? n : (n.text || n.note || "")));
+      box.appendChild(el("time", fmtTime((typeof n === "object" && n.ts) || (typeof n === "object" && n.createdAt) || "")));
+      list.appendChild(box);
+    });
+  }
+
+  /* ---------- Actions ---------- */
+  async function doAction(path, body, okMsg){
+    var r;
+    try{
+      r = await api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    }catch(e){ toast(t("errConn")); return false; }
+    if(r.status === 401){ showAuth(t("errSession")); return false; }
+    if(r.status === 403){ showAuth(t("errForbidden")); return false; }
+    if(!r.ok){ toast(t("errAction")); return false; }
+    toast(okMsg);
+    await loadBookings();
+    return true;
+  }
+  $("approveBtn").addEventListener("click", async function(){
+    if(!selected) return;
+    if(!confirm(t("confirmApprove"))) return;
+    await doAction("/approve", { orderRef: selected.orderRef }, t("okApproved"));
+  });
+  $("rejectBtn").addEventListener("click", async function(){
+    if(!selected) return;
+    var reason = prompt(t("rejectReason"), "") || "";
+    await doAction("/reject", { orderRef: selected.orderRef, reason: reason }, t("okRejected"));
+  });
+  $("grantBtn").addEventListener("click", async function(){
+    if(!selected) return;
+    await doAction("/grant", { orderRef: selected.orderRef }, t("okGranted"));
+  });
+  $("noteBtn").addEventListener("click", async function(){
+    if(!selected) return;
+    var note = prompt(t("notePrompt"), "");
+    if(!note) return;
+    var r;
+    try{
+      r = await api("/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderRef: selected.orderRef, note: note }) });
+    }catch(e){ toast(t("errConn")); return; }
+    if(!r.ok){ toast(t("errAction")); return; }
+    toast(t("okNote"));
+    await loadBookings();
+  });
+  $("refreshBtn").addEventListener("click", loadBookings);
+
+  /* ---------- Tabs ---------- */
+  document.querySelectorAll("#sideNav button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll("#sideNav button").forEach(function(x){ x.classList.remove("active"); });
+      btn.classList.add("active");
+      var tab = btn.getAttribute("data-tab");
+      ["overview", "bookings", "videos", "messages", "access"].forEach(function(name){
+        $("tab-" + name).style.display = (name === tab) ? "block" : "none";
+      });
+      if(tab === "messages") loadAudit();
+      if(tab === "videos") renderVideos();
+    });
+  });
+  document.querySelectorAll("#statusTabs .tab").forEach(function(tabBtn){
+    tabBtn.addEventListener("click", function(){
+      document.querySelectorAll("#statusTabs .tab").forEach(function(x){ x.classList.remove("active"); });
+      tabBtn.classList.add("active");
+      currentFilter = tabBtn.getAttribute("data-status");
+      renderBookings();
+    });
+  });
+
+  /* ---------- Videos ---------- */
+  function renderVideos(){
+    var list = $("videosList"); if(!list) return;
+    list.innerHTML = "";
+    SESSIONS.forEach(function(s){
+      var row = el("div", null, "video-row");
+      row.appendChild(el("span", String(s.id), "num"));
+      var tx = el("div", null, "t");
+      tx.appendChild(el("b", lang === "ar" ? s.ar : s.en));
+      tx.appendChild(el("span", publishedMap[s.id] ? t("published") : t("unpublished")));
+      row.appendChild(tx);
+      var sw = el("label", null, "switch");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = !!publishedMap[s.id];
+      input.disabled = !videosEditable;
+      input.setAttribute("aria-label", (lang === "ar" ? s.ar : s.en) + " - " + t("published"));
+      input.addEventListener("change", async function(){
+        var want = input.checked;
+        var r;
+        try{
+          r = await api("/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: s.id, published: want }) });
+        }catch(e){ input.checked = !want; toast(t("errConn")); return; }
+        if(!r.ok){
+          input.checked = !want;
+          videosEditable = false;
+          $("videosReadonly").style.display = "block";
+          renderVideos();
+          return;
+        }
+        publishedMap[s.id] = want;
+        toast(t("okPublished"));
+        renderVideos();
+      });
+      sw.appendChild(input);
+      sw.appendChild(el("span", null, "track"));
+      row.appendChild(sw);
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- Audit ---------- */
+  async function loadAudit(){
+    var list = $("auditList"); list.innerHTML = "";
+    list.appendChild(el("p", t("loading"), "muted"));
+    var r;
+    try{ r = await api("/audit"); }
+    catch(e){ list.innerHTML = ""; list.appendChild(el("p", t("errConn"), "err")); return; }
+    if(!r.ok){ list.innerHTML = ""; list.appendChild(el("p", t("errLoad"), "err")); return; }
+    var j = await r.json().catch(function(){ return {}; });
+    var items = j.audit || j.logs || j.events || [];
+    list.innerHTML = "";
+    $("auditEmpty").style.display = items.length ? "none" : "block";
+    items.forEach(function(ev){
+      var row = el("div", null, "audit-row");
+      row.appendChild(el("time", fmtTime(ev.ts || ev.createdAt || ev.time)));
+      var body = el("div");
+      body.appendChild(el("b", (ev.actor || ev.email || ADMIN_EMAIL) + " "));
+      body.appendChild(document.createTextNode(ev.action || ev.event || ""));
+      if(ev.orderRef) body.appendChild(document.createTextNode(" · #" + ev.orderRef));
+      if(ev.detail) body.appendChild(document.createTextNode(" · " + ev.detail));
+      row.appendChild(body);
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- Auth ---------- */
+  function onSignIn(resp){
+    if(!resp || !resp.credential){ $("authMsg").textContent = t("errConn"); return; }
+    token = resp.credential;
+    store(TOKEN_KEY, token);
+    loadBookings();
+  }
+  function initGoogle(){
+    if(!(window.google && google.accounts && google.accounts.id)){
+      setTimeout(initGoogle, 300); return;
+    }
+    try{
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onSignIn });
+      google.accounts.id.renderButton($("googleBtn"), { theme: "outline", size: "large", text: "signin_with", width: 280 });
+    }catch(e){
+      $("authMsg").textContent = t("errConn");
+    }
+  }
+  document.querySelectorAll("[data-lang-option]").forEach(function(btn){
+    btn.addEventListener("click", function(){ applyLanguage(btn.getAttribute("data-lang-option")); });
+  });
+  $("signOutBtn").addEventListener("click", function(){
+    try{ localStorage.removeItem(TOKEN_KEY); }catch(e){}
+    showAuth("");
+  });
+
+  applyLanguage(readStore(LANG_KEY, "ar"));
+  // Reuse a saved token from the landing page or a previous visit if it is still valid.
+  (function(){
+    try{
+      var saved = readStore(TOKEN_KEY, "") || "";
+      if(!saved) return;
+      var parts = saved.split(".");
+      if(parts.length !== 3) return;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while(b64.length % 4) b64 += "=";
+      var payload = JSON.parse(atob(b64));
+      if(payload && payload.exp && payload.exp * 1000 > Date.now()){ token = saved; loadBookings(); }
+    }catch(e){ /* fall through to the sign-in button */ }
+  })();
+  initGoogle();
+})();
+</script>
+</body>
+</html>

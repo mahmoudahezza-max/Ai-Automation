@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كورسي | AI Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B2A4A; --ocean:#0E5A8A; --aqua:#2FB6C9; --gold:#E8B44A; --white:#FFFFFF;
+    --bg:#F4F7FB; --ink:#12233F; --muted:#5B6B85; --line:#E6EBF2;
+    --green:#1E9E5A; --green-bg:#E7F6EE; --radius:14px; --radius-lg:22px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Cairo", "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  html[lang="en"] body{ font-family:"Inter", "Segoe UI", Arial, sans-serif; }
+  a{ color:var(--ocean); }
+  button{ font-family:inherit; cursor:pointer; }
+  button:focus-visible, a:focus-visible{ outline:2px solid var(--aqua); outline-offset:2px; }
+
+  /* ---------- Header ---------- */
+  .site-header{ background:linear-gradient(135deg, var(--navy), var(--ocean)); color:#fff; padding:14px 0; position:sticky; top:0; z-index:10; }
+  .header-inner{ max-width:1180px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:18px; }
+  .brand{ display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:18px; }
+  .brand-mark{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, var(--ocean), var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .site-nav{ display:flex; gap:4px; margin-inline-start:8px; }
+  .site-nav a{ color:#CFDAE8; text-decoration:none; font-weight:600; font-size:15px; padding:8px 12px; border-radius:10px; }
+  .site-nav a:hover, .site-nav a.active{ color:#fff; background:rgba(255,255,255,.12); }
+  .header-controls{ margin-inline-start:auto; display:flex; align-items:center; gap:10px; }
+  .lang-switch{ display:flex; background:rgba(255,255,255,.14); border-radius:999px; padding:3px; }
+  .lang-switch button{ border:none; background:none; padding:6px 14px; border-radius:999px; font-weight:700; font-size:13px; color:#CFDAE8; }
+  .lang-switch button.is-active{ background:#fff; color:var(--navy); }
+  .user-chip{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; }
+  .user-chip .avatar{ width:34px; height:34px; border-radius:50%; background:var(--gold); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:800; }
+
+  /* ---------- Layout ---------- */
+  main{ max-width:1180px; margin:0 auto; padding:24px 20px 48px; }
+  .layout{ display:grid; grid-template-columns:380px 1fr; gap:20px; align-items:start; }
+  .card{ background:#fff; border-radius:var(--radius-lg); box-shadow:0 2px 14px rgba(11,42,74,.07); padding:20px; }
+  .card h2{ margin:0; font-size:19px; color:var(--navy); }
+  .muted{ color:var(--muted); font-size:14px; line-height:1.7; }
+  .err{ color:#C0392B; font-weight:700; font-size:14px; }
+
+  /* ---------- Auth gate / no access ---------- */
+  .gate{ max-width:520px; margin:60px auto; text-align:center; }
+  .gate .brand-mark{ width:60px; height:60px; font-size:30px; margin:0 auto 14px; }
+  .gate h1{ font-size:22px; color:var(--navy); margin:0 0 8px; }
+  #googleBtn{ display:flex; justify-content:center; margin:20px 0 8px; }
+  .btn{ border:none; border-radius:12px; font-weight:700; font-size:15px; padding:12px 22px; text-decoration:none; display:inline-block; }
+  .btn-gold{ background:var(--gold); color:var(--navy); }
+  .btn-ghost{ background:#fff; color:var(--ocean); border:1px solid rgba(14,90,138,.35); }
+
+  /* ---------- Course panel ---------- */
+  .panel-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .badge{ background:var(--green-bg); color:var(--green); font-size:12px; font-weight:800; padding:5px 12px; border-radius:999px; }
+  .badge.partial{ background:#FDF3DC; color:#B7791F; }
+  .progress-track{ height:8px; background:#E8EEF4; border-radius:999px; margin:14px 0 6px; overflow:hidden; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg, var(--aqua), var(--ocean)); border-radius:999px; transition:width .4s ease; }
+  .progress-text{ font-size:13px; color:var(--muted); font-weight:600; }
+  .session-list{ margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+  .session-row{ display:flex; align-items:center; gap:12px; width:100%; text-align:start; background:#fff; border:1.5px solid var(--line); border-radius:var(--radius); padding:12px 14px; }
+  .session-row:hover{ border-color:var(--aqua); }
+  .session-row.current{ border-color:var(--aqua); background:#EFFAFB; }
+  .session-row .state{ width:32px; height:32px; border-radius:50%; background:#EAF4F8; color:var(--ocean); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .session-row .state svg{ width:16px; height:16px; }
+  .session-row.watched .state{ background:var(--green-bg); color:var(--green); }
+  .session-row .t{ flex:1; min-width:0; }
+  .session-row .t b{ display:block; font-size:15px; line-height:1.5; }
+  .session-row .dur{ font-size:12px; color:var(--muted); white-space:nowrap; direction:ltr; }
+
+  /* ---------- Player ---------- */
+  .player{ border-radius:var(--radius-lg); overflow:hidden; background:linear-gradient(135deg, var(--navy) 0%, var(--ocean) 70%, #157A9E 100%); color:#fff; aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; position:relative; }
+  .player .play-ring{ width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; }
+  .player .play-ring svg{ width:34px; height:34px; fill:#fff; margin-inline-start:4px; }
+  .player h3{ margin:0; font-size:20px; }
+  .player p{ margin:0; color:#CFDAE8; font-size:14px; }
+  .player video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
+  /* ---------- Custom player chrome (PDF page 8) ----------
+     No browser default controls: the <video> has no `controls`
+     attribute. Chrome is custom: centered round play button, gold
+     progress bar, time at the inline-end, cluster at inline-start.
+     Logical properties mirror the chrome in EN (LTR). */
+  .player-controls{ position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; pointer-events:none; }
+  .player-big-play-wrap{ flex:1; display:flex; align-items:center; justify-content:center; min-height:0; }
+  .player-big-play{ width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; padding:0; pointer-events:auto; transition:transform .15s ease, background .15s ease; }
+  .player-big-play:hover{ background:rgba(255,255,255,.28); transform:scale(1.04); }
+  .player-big-play svg{ width:34px; height:34px; fill:#fff; }
+  .player-big-play svg.icon-play{ margin-inline-start:4px; }
+  .player-chrome{ padding:0 16px 12px; }
+  .player-progress{ position:relative; height:4px; border-radius:999px; background:rgba(255,255,255,.35); cursor:pointer; pointer-events:auto; }
+  .player-progress-fill{ position:absolute; top:0; bottom:0; inset-inline-start:0; width:0%; border-radius:999px; background:var(--gold); }
+  .player-bottom-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; color:#fff; font-size:14px; font-weight:600; }
+  .player-cluster{ display:flex; align-items:center; gap:8px; pointer-events:auto; }
+  .player-cluster button{ background:none; border:none; color:#fff; font-size:14px; font-weight:700; padding:2px 4px; }
+  .player-cluster .sep{ color:rgba(255,255,255,.7); }
+  .player-cluster .hd-label{ font-weight:700; }
+  .player-cluster svg{ width:18px; height:18px; fill:#fff; display:block; }
+  .player-time{ direction:ltr; unicode-bidi:plaintext; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .player-title{ display:flex; align-items:flex-start; gap:14px; margin-top:18px; flex-wrap:wrap; }
+  .player-title h2, .player-title p{ text-align:start; }
+  .player-title h2{ flex:1; font-size:21px; color:var(--navy); margin:0; }
+  .player-title p{ margin:6px 0 0; }
+  .files-btn{ flex-shrink:0; }
+  .files-note{ font-size:12px; color:var(--muted); margin-top:6px; }
+  .under-cards{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:18px; }
+  .mini-card{ background:#fff; border-radius:var(--radius); box-shadow:0 2px 12px rgba(11,42,74,.07); padding:16px; }
+  .mini-card h3{ margin:0 0 6px; font-size:15px; color:var(--navy); }
+  .mini-card p{ margin:0; font-size:13px; color:var(--muted); line-height:1.7; }
+  .mini-card button{ margin-top:10px; }
+  .toast{ position:fixed; bottom:20px; inset-inline-start:50%; transform:translateX(50%); background:var(--navy); color:#fff; padding:11px 20px; border-radius:12px; font-size:14px; font-weight:600; box-shadow:0 8px 24px rgba(11,42,74,.3); display:none; z-index:50; }
+  html[dir="ltr"] .toast{ transform:translateX(-50%); }
+
+  /* ---------- Content protection ----------
+     The player never gets a direct file link. Video bytes arrive only as
+     a blob from a Worker-issued signed URL, and the page adds best-effort
+     deterrents on top. None of this blocks OS-level screen recording. */
+  #courseArea, .player{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .player video{ -webkit-user-select:none; user-select:none; }
+  .test-badge-player{ position:absolute; top:12px; inset-inline-start:12px; z-index:6; background:var(--gold); color:var(--navy); font-size:12px; font-weight:800; padding:5px 12px; border-radius:999px; }
+  .session-row .test-badge{ background:#FDF3DC; color:#B7791F; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .session-row .lock-badge{ background:#FDECEA; color:#C0392B; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .session-row.locked{ opacity:.75; }
+  .wm-corner{ position:absolute; bottom:56px; inset-inline-end:12px; z-index:5; color:rgba(255,255,255,.55); font-size:12px; font-weight:600; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.6); direction:ltr; text-align:end; }
+  .wm-dynamic{ position:absolute; z-index:5; color:rgba(255,255,255,.45); font-size:15px; font-weight:700; pointer-events:none; text-shadow:0 1px 4px rgba(0,0,0,.65); direction:ltr; white-space:nowrap; }
+  .player-blank{ position:absolute; inset:0; z-index:8; background:#000; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:20px; }
+  .player-blank p{ margin:0; color:#CFDAE8; font-size:14px; }
+  .player-empty, .player-locked, .player-loading{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
+  .test-note{ font-size:13px; color:#B7791F; background:#FDF3DC; border:1px solid #F3DFAE; border-radius:10px; padding:10px 14px; margin-top:14px; line-height:1.7; }
+
+  @media (max-width: 900px){
+    .layout{ grid-template-columns:1fr; }
+    .under-cards{ grid-template-columns:1fr; }
+    .site-nav{ display:none; }
+    .player-big-play{ width:64px; height:64px; }
+    .player-big-play svg{ width:26px; height:26px; }
+    .player-bottom-row{ font-size:12px; }
+    .player-chrome{ padding:0 12px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#" aria-label="AI Automation">
+      <span class="brand-mark" aria-hidden="true">~</span>
+      <span>AI Automation</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#" class="active" data-i18n="navCourse">كورسي</a>
+      <a href="https://wa.me/201143696699" target="_blank" rel="noopener" data-i18n="navSupport">الدعم</a>
+    </nav>
+    <div class="header-controls">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-option="ar">عربي</button>
+        <button type="button" data-lang-option="en">EN</button>
+      </div>
+      <span class="user-chip" id="userChip" style="display:none">
+        <span class="avatar" id="userInitial" aria-hidden="true">؟</span>
+        <span id="userName"></span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Sign-in gate ===== -->
+  <div class="card gate" id="authGate">
+    <span class="brand-mark" aria-hidden="true">~</span>
+    <h1 data-i18n="gateTitle">كورسي</h1>
+    <p class="muted" data-i18n="gateSub">سجّل دخولك بحساب جوجل اللي حجزت بيه عشان تشوف فيديوهات الكورس.</p>
+    <div id="googleBtn"></div>
+    <p id="authMsg" class="err"></p>
+  </div>
+
+  <!-- ===== No access yet ===== -->
+  <div class="card gate" id="noAccess" style="display:none">
+    <span class="brand-mark" aria-hidden="true">~</span>
+    <h1 data-i18n="noAccessTitle">لسه الوصول مفتوحش</h1>
+    <p class="muted" data-i18n="noAccessSub">لسه مفيش وصول مفتوح لحسابك، بعد الموافقة على حجزك هتظهر هنا الفيديوهات.</p>
+    <a class="btn btn-gold" href="https://wa.me/201143696699" target="_blank" rel="noopener" data-i18n="contactWhats">تواصل واتساب</a>
+    <p style="margin-top:16px"><button type="button" class="btn btn-ghost" id="signOutBtn2" data-i18n="signOut">تسجيل الخروج</button></p>
+  </div>
+
+  <!-- ===== Course area ===== -->
+  <div class="layout" id="courseArea" style="display:none">
+    <section class="card" aria-labelledby="contentTitle">
+      <div class="panel-head">
+        <h2 id="contentTitle" data-i18n="contentTitle">محتوى الكورس</h2>
+        <span class="badge" id="accessBadge" data-i18n="badgeFull">مفتوح بالكامل</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <p class="progress-text" id="progressText"></p>
+      <div class="session-list" id="sessionList"></div>
+    </section>
+
+    <section aria-labelledby="playerTitle">
+      <div class="player" id="player">
+        <video id="courseVideo" controlslist="nodownload" disablepictureinpicture preload="metadata" playsinline style="display:none"></video>
+        <div class="player-empty" id="playerEmpty">
+          <div class="play-ring" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <h3 id="playerEmptyTitle" data-i18n="videoSoon">الفيديو هيتضاف قريب</h3>
+          <p id="playerEmptySub" data-i18n="videoSoonSub">الجلسة دي لسه بتتجهز، وهنبلغك أول ما الفيديو ينزل.</p>
+        </div>
+        <div class="player-locked" id="playerLocked" style="display:none">
+          <div class="play-ring" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg>
+          </div>
+          <h3 data-i18n="lockedTitle">الجلسة دي مقفلة</h3>
+          <p data-i18n="lockedSub">الجلسة دي مش مفتوحة لحسابك. لو شايف إن ده غلط، تواصل مع الدعم.</p>
+        </div>
+        <div class="player-loading" id="playerLoading" style="display:none">
+          <div class="play-ring" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <h3 data-i18n="loadingVideo">بيتم تحميل الفيديو، استنى لحظة.</h3>
+        </div>
+        <!-- Custom chrome (PDF page 8). Shown only in the video state.
+             The overlay itself ignores pointer events, so clicks on the
+             video area reach the <video> and toggle play/pause; only the
+             button, progress bar, and cluster take pointer events. -->
+        <div class="player-controls" id="playerControls" style="display:none">
+          <div class="player-big-play-wrap">
+            <button type="button" class="player-big-play" id="bigPlayBtn" aria-label="تشغيل">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="player-chrome">
+            <div class="player-progress" id="playerProgress" role="slider" tabindex="0" data-i18n-aria="progressLabel" aria-label="شريط التقدم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="player-progress-fill" id="playerProgressFill"></div>
+            </div>
+            <div class="player-bottom-row">
+              <div class="player-cluster">
+                <button type="button" id="speedBtn" data-i18n-aria="speedLabel" aria-label="السرعة">1x</button>
+                <span class="sep" aria-hidden="true">·</span>
+                <span class="hd-label">HD</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <button type="button" id="fsBtn" data-i18n-aria="fullscreenLabel" aria-label="ملء الشاشة">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                </button>
+              </div>
+              <span class="player-time" id="playerTime">0:00 / 0:00</span>
+            </div>
+          </div>
+        </div>
+        <span class="test-badge-player" id="testBadgePlayer" style="display:none" data-i18n="testBadge">فيديو تجريبي</span>
+        <div class="wm-corner" id="wmCorner" style="display:none" aria-hidden="true"></div>
+        <div class="wm-dynamic" id="wmDynamic" style="display:none" aria-hidden="true"></div>
+        <div class="player-blank" id="playerBlank" style="display:none">
+          <p data-i18n="blankText">تم إيقاف الفيديو مؤقتا لحماية المحتوى.</p>
+          <button type="button" class="btn btn-gold" id="resumeBtn" data-i18n="resumeBtn">استئناف المشاهدة</button>
+        </div>
+      </div>
+      <div class="player-title">
+        <div style="flex:1; min-width:220px">
+          <h2 id="playerTitle">أتمتة السوشيال ميديا</h2>
+          <p class="muted" id="playerDesc"></p>
+          <p class="test-note" id="testNote" style="display:none" data-i18n="testNote">الفيديوهات المعروضة حاليا تجريبية ومؤقتة، والتسجيلات الحقيقية للكورس هتنزل بعدين.</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-ghost files-btn" id="filesBtn" disabled data-i18n="filesBtn">ملفات الجلسة</button>
+          <p class="files-note" data-i18n="filesNote">ملفات الجلسة هتتوفر مع الفيديو.</p>
+        </div>
+      </div>
+
+      <div class="under-cards">
+        <article class="mini-card">
+          <h3 data-i18n="nextTitle">الجلسة التالية</h3>
+          <p id="nextSessionText"></p>
+          <button type="button" class="btn btn-ghost" id="nextBtn" data-i18n="goNext">انتقل للجلسة</button>
+        </article>
+        <article class="mini-card">
+          <h3 data-i18n="progressTitle">متابعة التقدم</h3>
+          <p data-i18n="progressCard">متابعة نتايجك طول الشهر، وهنراجع معاك تقدمك جلسة بجلسة.</p>
+        </article>
+        <article class="mini-card">
+          <h3 data-i18n="giftTitle">هدية</h3>
+          <p data-i18n="giftCard">أدوات مشابهة مع شرح تشغيلها.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <footer style="text-align:center; padding:8px 0 0; color:var(--muted); font-size:13px;">
+    <span data-i18n="footerLine">AI Automation · م. محمود حزه</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+  "use strict";
+  var API = "https://ai-automation-chat.shipopt-calc.workers.dev";
+  var GOOGLE_CLIENT_ID = "479303717530-jsmngnpu2hd7jhsc8rbnarpugtnm1agr.apps.googleusercontent.com";
+  var WHATSAPP = "https://wa.me/201143696699";
+  var TOKEN_KEY = "ai_automation_google_token";
+  var LANG_KEY = "lang";
+
+  /* ---------- Sessions ----------
+     Durations below are PLACEHOLDER durations from the concept document.
+     They are not the real recorded lengths; replace them when the real
+     videos are uploaded. Titles and descriptions match the landing page. */
+  var SESSIONS = [
+    { id: 1, dur: "24:10", ar: { title: "التفعيل وإرسال الإيميلات (١)", desc: "نفعّل الأداة ونبعت أول إيميلات تلقائية لعملاء حقيقيين." }, en: { title: "Activation and Sending Emails (Part 1)", desc: "Activate the tool and send your first automated emails to real customers." } },
+    { id: 2, dur: "31:40", ar: { title: "إرسال الإيميلات (٢)", desc: "نكمّل: قوائم، صياغة ذكية، ومتابعة الردود." }, en: { title: "Sending Emails (Part 2)", desc: "Lists, smart drafting, and automatic reply follow-up." } },
+    { id: 3, dur: "40:05", ar: { title: "أتمتة السوشيال ميديا", desc: "تنفيذ المهام على كل المنصات من غير ما تلمسها." }, en: { title: "Social Media Automation", desc: "Run tasks across every platform without touching them." } },
+    { id: 4, dur: "52:20", ar: { title: "صناعة الشات بوت وأتمتته", desc: "بوت يرد على العملاء ويشتغل ٢٤ ساعة." }, en: { title: "Chatbot Creation and Automation", desc: "A bot that answers customers and works 24/7." } },
+    { id: 5, dur: "36:50", ar: { title: "المحتوى والنشر التلقائي", desc: "نصنع المحتوى وننشره من غير شغل يدوي." }, en: { title: "Automated Content and Publishing", desc: "Create content and publish it without manual work." } },
+    { id: 6, dur: "68:15", ar: { title: "تطوير المواقع Full-Stack", desc: "نبني موقع كامل بمساعدة الـAI من الصفر." }, en: { title: "Full-Stack Web Development", desc: "Build a complete website from scratch with AI assistance." } },
+    { id: 7, dur: "28:30", ar: { title: "ربط الدومين ورفع المشروع", desc: "ربط الدومين ورفع المشروع على GitHub." }, en: { title: "Domain Setup and Project Upload", desc: "Connect your domain and upload the project to GitHub." } },
+    { id: 8, dur: "55:00", ar: { title: "تطبيقات متقدمة + ١ مليار توكن", desc: "مشاريع متقدمة ورصيد ١ مليار توكن للتطبيق." }, en: { title: "Advanced Projects + 1 Billion Tokens", desc: "Advanced projects and a 1-billion-token allowance to build with." } }
+  ];
+
+  var I18N = {
+    ar: {
+      navCourse: "كورسي", navSupport: "الدعم",
+      footerLine: "AI Automation · م. محمود حزه",
+      gateTitle: "كورسي", gateSub: "سجّل دخولك بحساب جوجل اللي حجزت بيه عشان تشوف فيديوهات الكورس.",
+      noAccessTitle: "لسه الوصول مفتوحش",
+      noAccessSub: "لسه مفيش وصول مفتوح لحسابك، بعد الموافقة على حجزك هتظهر هنا الفيديوهات.",
+      contactWhats: "تواصل واتساب", signOut: "تسجيل الخروج",
+      contentTitle: "محتوى الكورس",
+      badgeFull: "مفتوح بالكامل", badgePartial: "وصول جزئي",
+      progressDone: "أنهيت", progressOf: "من ٨ جلسات",
+      videoSoon: "الفيديو هيتضاف قريب",
+      videoSoonSub: "الجلسة دي لسه بتتجهز، وهنبلغك أول ما الفيديو ينزل.",
+      filesBtn: "ملفات الجلسة", filesNote: "ملفات الجلسة هتتوفر مع الفيديو.",
+      nextTitle: "الجلسة التالية", goNext: "انتقل للجلسة",
+      progressTitle: "متابعة التقدم",
+      progressCard: "متابعة نتايجك طول الشهر، وهنراجع معاك تقدمك جلسة بجلسة.",
+      giftTitle: "هدية", giftCard: "أدوات مشابهة مع شرح تشغيلها.",
+      lastSession: "دي آخر جلسة في الكورس.",
+      markWatched: "تمت المشاهدة", markUnwatched: "إزالة علامة المشاهدة",
+      errConn: "حصلت مشكلة في الاتصال، جرّب تاني.",
+      errSession: "انتهت الجلسة، سجّل دخولك تاني.",
+      errAccess: "تعذّر التأكد من وصولك، جرّب تاني.",
+      noVideoYet: "الفيديو لسه متسجّلش للجلسة دي.",
+      testBadge: "فيديو تجريبي",
+      testNote: "الفيديوهات المعروضة حاليا تجريبية ومؤقتة، والتسجيلات الحقيقية للكورس هتنزل بعدين.",
+      lockedRow: "مقفل",
+      lockedTitle: "الجلسة دي مقفلة",
+      lockedSub: "الجلسة دي مش مفتوحة لحسابك. لو شايف إن ده غلط، تواصل مع الدعم.",
+      loadingVideo: "بيتم تحميل الفيديو، استنى لحظة.",
+      errPlay: "تعذّر تشغيل الفيديو، جرّب تاني.",
+      errNoGrant: "الجلسة دي مش مفتوحة لحسابك.",
+      blankText: "تم إيقاف الفيديو مؤقتا لحماية المحتوى.",
+      resumeBtn: "استئناف المشاهدة",
+      playLabel: "تشغيل", pauseLabel: "إيقاف مؤقت",
+      speedLabel: "السرعة", fullscreenLabel: "ملء الشاشة", progressLabel: "شريط التقدم",
+      watchedToast: "تمام، اتسجلت إنك خلصت الجلسة دي.",
+      unwatchedToast: "اتشالت علامة المشاهدة."
+    },
+    en: {
+      navCourse: "My course", navSupport: "Support",
+      footerLine: "AI Automation · Eng. Mahmoud Hezza",
+      gateTitle: "My course", gateSub: "Sign in with the Google account you booked with to watch the course videos.",
+      noAccessTitle: "Access is not open yet",
+      noAccessSub: "There is no access open for your account yet. After your booking is approved, the videos will appear here.",
+      contactWhats: "Contact on WhatsApp", signOut: "Sign out",
+      contentTitle: "Course content",
+      badgeFull: "Fully unlocked", badgePartial: "Partial access",
+      progressDone: "You finished", progressOf: "of 8 sessions",
+      videoSoon: "The video will be added soon",
+      videoSoonSub: "This session is still being prepared, and we will let you know as soon as the video is ready.",
+      filesBtn: "Session files", filesNote: "Session files will be available with the video.",
+      nextTitle: "Next session", goNext: "Go to session",
+      progressTitle: "Progress follow-up",
+      progressCard: "We follow up on your results all month, and review your progress session by session.",
+      giftTitle: "Gift", giftCard: "Similar tools with operating tutorials.",
+      lastSession: "This is the last session of the course.",
+      markWatched: "Mark as watched", markUnwatched: "Remove watched mark",
+      errConn: "Connection problem, try again.",
+      errSession: "Session expired, sign in again.",
+      errAccess: "Could not confirm your access, try again.",
+      noVideoYet: "No video has been recorded for this session yet.",
+      testBadge: "Test video",
+      testNote: "The videos showing now are temporary test videos. The real course recordings will be added later.",
+      lockedRow: "Locked",
+      lockedTitle: "This session is locked",
+      lockedSub: "This session is not unlocked for your account. If you think this is a mistake, contact support.",
+      loadingVideo: "Loading the video, one moment.",
+      errPlay: "Could not play the video, try again.",
+      errNoGrant: "This session is not unlocked for your account.",
+      blankText: "The video was paused temporarily to protect the content.",
+      resumeBtn: "Resume watching",
+      playLabel: "Play", pauseLabel: "Pause",
+      speedLabel: "Speed", fullscreenLabel: "Fullscreen", progressLabel: "Progress bar",
+      watchedToast: "Done, marked as finished.",
+      unwatchedToast: "Watched mark removed."
+    }
+  };
+
+  var lang = "ar";
+  var token = "";
+  var accountKey = "";
+  var userName = "";
+  var userEmail = "";
+  /* Test clips are wired now through the Worker. Set IS_TEST_VIDEO to false
+     when the real recordings replace them (see README, swapping section). */
+  var IS_TEST_VIDEO = true;
+  var currentObjectUrl = null;
+  var loadedSession = 0;
+  var loadingSession = 0;
+  /* Custom chrome state (PDF page 8). */
+  var SPEED_RATES = [1, 1.25, 1.5, 2];
+  var speedIdx = 0;
+  var PLAY_SVG = '<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  var loadSeq = 0;
+  var wmTimer = null;
+  var access = null; // { hasAccess, sessionsAllowed, name }
+  var current = 3;
+  var watched = {};
+
+  var $ = function(id){ return document.getElementById(id); };
+  function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key; }
+  function el(tag, text, cls){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function store(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function readStore(k, fb){ try{ var v = localStorage.getItem(k); return v === null ? fb : v; }catch(e){ return fb; } }
+  function toast(msg){
+    var box = $("toast"); box.textContent = msg; box.style.display = "block";
+    setTimeout(function(){ box.style.display = "none"; }, 3500);
+  }
+  function watchedKey(){ return "ai_automation_watched_" + accountKey; }
+  function loadWatched(){
+    try{ watched = JSON.parse(readStore(watchedKey(), "{}")) || {}; }catch(e){ watched = {}; }
+  }
+  function saveWatched(){ store(watchedKey(), JSON.stringify(watched)); }
+  function watchedCount(){ return SESSIONS.filter(function(s){ return watched[s.id]; }).length; }
+
+  /* ---------- Language ---------- */
+  function applyLanguage(l){
+    lang = (l === "en") ? "en" : "ar";
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(function(n){
+      var k = n.getAttribute("data-i18n");
+      if(I18N[lang][k] !== undefined) n.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll("[data-lang-option]").forEach(function(n){
+      n.classList.toggle("is-active", n.getAttribute("data-lang-option") === lang);
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(n){
+      var k = n.getAttribute("data-i18n-aria");
+      if(I18N[lang][k] !== undefined) n.setAttribute("aria-label", I18N[lang][k]);
+    });
+    store(LANG_KEY, lang);
+    renderSessions(); renderPlayer(); renderProgress();
+    updatePlayIcon();
+  }
+
+  /* ---------- Auth / access ---------- */
+  function showGate(msg){
+    token = "";
+    stopWatermark();
+    if(currentObjectUrl){ URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+    var video = $("courseVideo");
+    if(video){ video.pause(); video.removeAttribute("src"); video.load(); }
+    loadedSession = 0; loadingSession = 0;
+    $("playerBlank").style.display = "none";
+    $("playerControls").style.display = "none";
+    userEmail = "";
+    $("courseArea").style.display = "none";
+    $("noAccess").style.display = "none";
+    $("authGate").style.display = "block";
+    $("userChip").style.display = "none";
+    if(msg) $("authMsg").textContent = msg;
+  }
+  async function checkAccess(){
+    var r;
+    try{
+      r = await fetch(API + "/my-access", { headers: { "Authorization": "Bearer " + token } });
+    }catch(e){ $("authMsg").textContent = t("errConn"); return; }
+    if(r.status === 401){ showGate(t("errSession")); return; }
+    if(!r.ok){ $("authMsg").textContent = t("errAccess"); return; }
+    var j = await r.json().catch(function(){ return {}; });
+    access = j;
+    if(j.name) userName = j.name;
+    showUser();
+    if(j.hasAccess){
+      $("authGate").style.display = "none";
+      $("noAccess").style.display = "none";
+      $("courseArea").style.display = "grid";
+      var allowed = j.sessionsAllowed;
+      var full = (allowed === 8 || allowed === "all" || allowed === undefined || allowed === null);
+      var badge = $("accessBadge");
+      badge.textContent = full ? t("badgeFull") : t("badgePartial");
+      badge.classList.toggle("partial", !full);
+      var allowedNow = allowedIds();
+      if(allowedNow.indexOf(current) === -1 && allowedNow.length){
+        current = allowedNow[0];
+      }
+      renderSessions(); renderPlayer(); renderProgress();
+    }else{
+      $("authGate").style.display = "none";
+      $("courseArea").style.display = "none";
+      $("noAccess").style.display = "block";
+    }
+  }
+  function showUser(){
+    if(!userName) return;
+    $("userChip").style.display = "flex";
+    $("userName").textContent = userName;
+    $("userInitial").textContent = userName.trim().charAt(0);
+  }
+  function decodeToken(tok){
+    try{
+      var parts = tok.split(".");
+      if(parts.length !== 3) return null;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while(b64.length % 4) b64 += "=";
+      return JSON.parse(atob(b64));
+    }catch(e){ return null; }
+  }
+  function onSignIn(resp){
+    if(!resp || !resp.credential){ $("authMsg").textContent = t("errConn"); return; }
+    token = resp.credential;
+    store(TOKEN_KEY, token);
+    var payload = decodeToken(token);
+    accountKey = (payload && (payload.sub || payload.email)) || "anon";
+    if(payload && payload.name) userName = payload.name;
+    if(payload && payload.email){ userEmail = payload.email; }
+    if(payload && payload.email && !userName) userName = payload.email;
+    loadWatched();
+    checkAccess();
+  }
+  function signOut(){
+    try{ localStorage.removeItem(TOKEN_KEY); }catch(e){}
+    showGate("");
+  }
+
+  /* ---------- Sessions list ---------- */
+  function allowedIds(){
+    if(!access) return [];
+    var a = access.sessionsAllowed;
+    if(a === 8 || a === "all" || a === undefined || a === null) return SESSIONS.map(function(s){ return s.id; });
+    if(Array.isArray(a)) return a;
+    var n = Number(a);
+    if(isFinite(n)) return SESSIONS.slice(0, n).map(function(s){ return s.id; });
+    return [];
+  }
+  function renderSessions(){
+    var list = $("sessionList"); if(!list) return;
+    list.innerHTML = "";
+    var allowed = allowedIds();
+    SESSIONS.forEach(function(s){
+      var c = s[lang];
+      var row = document.createElement("button");
+      row.type = "button";
+      row.className = "session-row" + (watched[s.id] ? " watched" : "") + (s.id === current ? " current" : "");
+      row.setAttribute("aria-current", s.id === current ? "true" : "false");
+      var isAllowed = allowed.indexOf(s.id) !== -1;
+      var state = el("span", null, "state");
+      if(!isAllowed){
+        state.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+      }else if(watched[s.id]){
+        state.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>';
+      }else{
+        state.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      }
+      row.appendChild(state);
+      var tx = el("span", null, "t");
+      tx.appendChild(el("b", s.id + ". " + c.title));
+      row.appendChild(tx);
+      if(!isAllowed){
+        row.classList.add("locked");
+        row.appendChild(el("span", t("lockedRow"), "lock-badge"));
+      }else if(IS_TEST_VIDEO){
+        row.appendChild(el("span", t("testBadge"), "test-badge"));
+      }
+      row.appendChild(el("span", s.dur, "dur"));
+      row.addEventListener("click", function(){
+        if(allowed.indexOf(s.id) === -1){ toast(t("noAccessSub")); return; }
+        current = s.id;
+        renderSessions(); renderPlayer();
+      });
+      // Long-press / double-click toggles watched; single click opens the session.
+      row.addEventListener("dblclick", function(){ toggleWatched(s.id); });
+      list.appendChild(row);
+    });
+  }
+  function toggleWatched(id){
+    watched[id] = !watched[id];
+    if(!watched[id]) delete watched[id];
+    saveWatched();
+    toast(watched[id] ? t("watchedToast") : t("unwatchedToast"));
+    renderSessions(); renderProgress();
+  }
+  function renderProgress(){
+    var done = watchedCount();
+    $("progressText").textContent = t("progressDone") + " " + done + " " + t("progressOf");
+    $("progressFill").style.width = (done / SESSIONS.length * 100) + "%";
+    $("progressBar").setAttribute("aria-valuenow", String(done));
+  }
+
+  /* ---------- Watermark ----------
+     The signed-in buyer's name and email, overlaid on the video. The moving
+     mark jumps to a random spot every 10 to 15 seconds, and a small static
+     mark stays in the corner. Any screen recording then carries the
+     buyer's identity, so a leak is traceable to the buyer. */
+  function watermarkText(){
+    var parts = [];
+    if(userName) parts.push(userName);
+    if(userEmail) parts.push(userEmail);
+    return parts.join("  |  ");
+  }
+  function updateWatermark(){
+    var txt = watermarkText();
+    $("wmCorner").textContent = txt;
+    $("wmDynamic").textContent = txt;
+  }
+  function moveWatermark(){
+    var wm = $("wmDynamic");
+    if(!wm || wm.style.display === "none") return;
+    wm.style.top = (8 + Math.random() * 68).toFixed(1) + "%";
+    wm.style.left = (5 + Math.random() * 55).toFixed(1) + "%";
+  }
+  function startWatermark(){
+    stopWatermark();
+    updateWatermark();
+    moveWatermark();
+    (function schedule(){
+      var delay = 10000 + Math.random() * 5000; // 10 to 15 seconds
+      wmTimer = setTimeout(function(){ moveWatermark(); schedule(); }, delay);
+    })();
+  }
+  function stopWatermark(){
+    if(wmTimer){ clearTimeout(wmTimer); wmTimer = null; }
+  }
+
+  /* ---------- Player states ---------- */
+  function showPlayerState(state){
+    var video = $("courseVideo");
+    $("playerEmpty").style.display = state === "empty" ? "flex" : "none";
+    $("playerLocked").style.display = state === "locked" ? "flex" : "none";
+    $("playerLoading").style.display = state === "loading" ? "flex" : "none";
+    video.style.display = state === "video" ? "block" : "none";
+    $("playerControls").style.display = state === "video" ? "flex" : "none";
+    var showWm = state === "video";
+    $("wmCorner").style.display = showWm ? "block" : "none";
+    $("wmDynamic").style.display = showWm ? "block" : "none";
+    if(!showWm) stopWatermark();
+  }
+
+  /* ---------- Custom player chrome (PDF page 8) ----------
+     No browser default controls. The big round button toggles
+     play/pause, the gold bar seeks, the cluster holds speed, HD,
+     and fullscreen. Time reads "current / total" in m:ss. The
+     progress fill grows from the inline-start side, so in AR it
+     grows from the right and in EN from the left. */
+  function formatTime(sec){
+    if(!isFinite(sec) || sec < 0) sec = 0;
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function sessionDurText(){
+    var s = SESSIONS.find(function(x){ return x.id === current; });
+    return s ? s.dur : "0:00";
+  }
+  function updateProgress(){
+    var video = $("courseVideo");
+    var total = (video.duration && isFinite(video.duration)) ? video.duration : null;
+    var cur = video.currentTime || 0;
+    var pct = (total && total > 0) ? Math.min(100, cur / total * 100) : 0;
+    $("playerProgressFill").style.width = pct + "%";
+    $("playerProgress").setAttribute("aria-valuenow", String(Math.round(pct)));
+    $("playerTime").textContent = formatTime(cur) + " / " + (total ? formatTime(total) : sessionDurText());
+  }
+  function updatePlayIcon(){
+    var video = $("courseVideo");
+    var btn = $("bigPlayBtn");
+    if(!video || !btn) return;
+    var playing = !video.paused && !video.ended;
+    btn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    btn.setAttribute("aria-label", playing ? t("pauseLabel") : t("playLabel"));
+  }
+  function togglePlay(){
+    var video = $("courseVideo");
+    if(!video || video.style.display === "none" || !video.src) return;
+    if(video.paused || video.ended){
+      var p = video.play();
+      if(p && p.catch) p.catch(function(){});
+    }else{
+      video.pause();
+    }
+  }
+  function cycleSpeed(){
+    var video = $("courseVideo");
+    speedIdx = (speedIdx + 1) % SPEED_RATES.length;
+    var rate = SPEED_RATES[speedIdx];
+    if(video) video.playbackRate = rate;
+    $("speedBtn").textContent = (rate === 1 ? "1" : String(rate)) + "x";
+  }
+  function toggleFullscreen(){
+    var card = $("player");
+    if(document.fullscreenElement){
+      if(document.exitFullscreen) document.exitFullscreen();
+    }else if(card.requestFullscreen){
+      card.requestFullscreen();
+    }
+  }
+  function seekFromEvent(e){
+    var video = $("courseVideo");
+    if(!video || !video.duration || !isFinite(video.duration)) return;
+    var bar = $("playerProgress");
+    var rect = bar.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width;
+    if(document.documentElement.dir === "rtl") x = 1 - x;
+    x = Math.max(0, Math.min(1, x));
+    video.currentTime = x * video.duration;
+    updateProgress();
+  }
+
+  /* ---------- Video loading through the Worker ----------
+     The gating decision is server-side in the Worker, never client-side
+     only. This page only reflects /my-access and /play responses.
+     Flow: GET /play?session=N (Bearer Google token) returns a signed
+     /stream URL (5 minute expiry). The bytes are fetched and played as a
+     blob object URL, so the player never sees a direct file link. */
+  async function loadSessionVideo(id){
+    if(loadingSession === id) return;
+    if(loadedSession === id){ showPlayerState("video"); return; }
+    var seq = ++loadSeq;
+    loadingSession = id;
+    showPlayerState("loading");
+    var playRes;
+    try{
+      playRes = await fetch(API + "/play?session=" + id, { headers: { "Authorization": "Bearer " + token } });
+    }catch(e){
+      if(seq !== loadSeq) return;
+      loadingSession = 0;
+      showPlayerState("empty");
+      toast(t("errConn"));
+      return;
+    }
+    if(seq !== loadSeq) return;
+    if(playRes.status === 401){ loadingSession = 0; showGate(t("errSession")); return; }
+    if(playRes.status === 403){ loadingSession = 0; showPlayerState("locked"); toast(t("errNoGrant")); return; }
+    if(!playRes.ok){ loadingSession = 0; showPlayerState("empty"); toast(t("errPlay")); return; }
+    var playJson = await playRes.json().catch(function(){ return {}; });
+    if(!playJson.url){ loadingSession = 0; showPlayerState("empty"); toast(t("errPlay")); return; }
+    var streamRes;
+    try{
+      streamRes = await fetch(playJson.url);
+    }catch(e){
+      if(seq !== loadSeq) return;
+      loadingSession = 0;
+      showPlayerState("empty");
+      toast(t("errConn"));
+      return;
+    }
+    if(seq !== loadSeq) return;
+    if(streamRes.status === 403){ loadingSession = 0; showPlayerState("locked"); toast(t("errNoGrant")); return; }
+    if(streamRes.status === 404){ loadingSession = 0; showPlayerState("empty"); toast(t("noVideoYet")); return; }
+    if(!streamRes.ok){ loadingSession = 0; showPlayerState("empty"); toast(t("errPlay")); return; }
+    var blob;
+    try{
+      blob = await streamRes.blob();
+    }catch(e){
+      if(seq !== loadSeq) return;
+      loadingSession = 0;
+      showPlayerState("empty");
+      toast(t("errPlay"));
+      return;
+    }
+    if(seq !== loadSeq) return;
+    if(currentObjectUrl){ URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+    currentObjectUrl = URL.createObjectURL(blob);
+    var video = $("courseVideo");
+    video.src = currentObjectUrl;
+    video.load();
+    loadedSession = id;
+    loadingSession = 0;
+    $("playerBlank").style.display = "none";
+    speedIdx = 0;
+    $("speedBtn").textContent = "1x";
+    video.playbackRate = 1;
+    showPlayerState("video");
+    updateProgress();
+    updatePlayIcon();
+    startWatermark();
+  }
+
+  /* ---------- Capture deterrents (best effort, not guarantees) ----------
+     Pause and blank the video when the tab is hidden, when a save/print
+     shortcut or PrintScreen is pressed, or when devtools is likely open.
+     Nothing here blocks OS-level screen recording, and the UI never
+     claims that it does. */
+  function pauseAndBlank(){
+    var video = $("courseVideo");
+    if(!video || video.style.display === "none") return;
+    if(!video.paused) video.pause();
+    $("playerBlank").style.display = "flex";
+  }
+  function unblankAndResume(){
+    $("playerBlank").style.display = "none";
+    var video = $("courseVideo");
+    if(video && video.style.display !== "none" && video.src){
+      var p = video.play();
+      if(p && p.catch) p.catch(function(){});
+    }
+  }
+  function devtoolsLikelyOpen(){
+    return (window.outerWidth - window.innerWidth > 160) ||
+           (window.outerHeight - window.innerHeight > 160);
+  }
+
+  /* ---------- Player ---------- */
+  function renderPlayer(){
+    var s = SESSIONS.find(function(x){ return x.id === current; }) || SESSIONS[0];
+    var c = s[lang];
+    $("playerTitle").textContent = s.id + ". " + c.title;
+    $("playerDesc").textContent = c.desc;
+    $("testNote").style.display = IS_TEST_VIDEO ? "block" : "none";
+    $("testBadgePlayer").style.display = IS_TEST_VIDEO ? "block" : "none";
+    // Session files are disabled until files exist for the session.
+    $("filesBtn").disabled = true;
+    var next = SESSIONS.find(function(x){ return x.id === current + 1; });
+    $("nextSessionText").textContent = next ? (next.id + ". " + next[lang].title) : t("lastSession");
+    $("nextBtn").style.display = next ? "inline-block" : "none";
+    // Locked sessions show the locked state and play nothing. The empty
+    // "video coming soon" state is only for sessions with no video at all.
+    if(allowedIds().indexOf(current) === -1){
+      showPlayerState("locked");
+      return;
+    }
+    if(loadedSession === current){
+      showPlayerState("video");
+      return;
+    }
+    loadSessionVideo(current);
+  }
+  $("nextBtn").addEventListener("click", function(){
+    if(current < SESSIONS.length){ current++; renderSessions(); renderPlayer(); }
+  });
+  $("filesBtn").addEventListener("click", function(){
+    toast(t("filesNote"));
+  });
+  $("resumeBtn").addEventListener("click", unblankAndResume);
+
+  /* ---------- Content protection listeners ---------- */
+  // No right-click menu on the player, no dragging content off the page.
+  $("player").addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  document.addEventListener("dragstart", function(e){
+    if(e.target && e.target.closest && e.target.closest("#courseArea, .player")) e.preventDefault();
+  });
+  // Save, print, and PrintScreen pause the video and blank it.
+  document.addEventListener("keydown", function(e){
+    var k = e.key || "";
+    var saveOrPrint = (e.ctrlKey || e.metaKey) && (k.toLowerCase() === "s" || k.toLowerCase() === "p");
+    if(saveOrPrint || k === "PrintScreen"){
+      e.preventDefault();
+      pauseAndBlank();
+    }
+  });
+  // Switching away from the tab pauses and blanks the video.
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) pauseAndBlank();
+  });
+  // Basic devtools heuristic (window size difference). Best effort only.
+  setInterval(function(){
+    var video = $("courseVideo");
+    if(video && video.style.display !== "none" && !video.paused && devtoolsLikelyOpen()){
+      pauseAndBlank();
+    }
+  }, 2000);
+  // A video that fails to decode goes back to the empty state.
+  $("courseVideo").addEventListener("error", function(){
+    if(loadedSession){ loadedSession = 0; showPlayerState("empty"); toast(t("errPlay")); }
+  });
+
+  /* ---------- Custom chrome listeners ---------- */
+  $("bigPlayBtn").addEventListener("click", togglePlay);
+  $("courseVideo").addEventListener("click", togglePlay);
+  $("courseVideo").addEventListener("timeupdate", updateProgress);
+  $("courseVideo").addEventListener("loadedmetadata", updateProgress);
+  $("courseVideo").addEventListener("play", updatePlayIcon);
+  $("courseVideo").addEventListener("pause", updatePlayIcon);
+  $("courseVideo").addEventListener("ended", updatePlayIcon);
+  $("playerProgress").addEventListener("click", function(e){ e.stopPropagation(); seekFromEvent(e); });
+  $("playerProgress").addEventListener("keydown", function(e){
+    var video = $("courseVideo");
+    if(!video || !video.duration || !isFinite(video.duration)) return;
+    if(e.key === "ArrowLeft" || e.key === "ArrowRight"){
+      e.preventDefault();
+      var dir = (document.documentElement.dir === "rtl") ? -1 : 1;
+      var step = (e.key === "ArrowRight" ? 5 : -5) * dir;
+      video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + step));
+      updateProgress();
+    }
+  });
+  $("speedBtn").addEventListener("click", cycleSpeed);
+  $("fsBtn").addEventListener("click", toggleFullscreen);
+
+  /* ---------- Language + Google ---------- */
+  document.querySelectorAll("[data-lang-option]").forEach(function(btn){
+    btn.addEventListener("click", function(){ applyLanguage(btn.getAttribute("data-lang-option")); });
+  });
+  $("signOutBtn2").addEventListener("click", signOut);
+  function initGoogle(){
+    if(!(window.google && google.accounts && google.accounts.id)){
+      setTimeout(initGoogle, 300); return;
+    }
+    try{
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onSignIn });
+      google.accounts.id.renderButton($("googleBtn"), { theme: "outline", size: "large", text: "signin_with", width: 280 });
+    }catch(e){
+      $("authMsg").textContent = t("errConn");
+    }
+  }
+  applyLanguage(readStore(LANG_KEY, "ar"));
+  // Reuse a saved token (for example from the admin page) if it is still valid.
+  (function(){
+    try{
+      var saved = readStore(TOKEN_KEY, "") || "";
+      if(!saved) return;
+      var payload = decodeToken(saved);
+      if(payload && payload.exp && payload.exp * 1000 > Date.now()){
+        token = saved;
+        accountKey = payload.sub || payload.email || "anon";
+        if(payload.name) userName = payload.name;
+        if(payload.email) userEmail = payload.email;
+        loadWatched();
+        checkAccess();
+      }
+    }catch(e){ /* fall through to the sign-in button */ }
+  })();
+  initGoogle();
+})();
+</script>
+</body>
+</html>
