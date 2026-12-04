@@ -119,7 +119,10 @@ The admin reviews each pending booking (screenshot, AI checklist, confidence), t
 
 ### 1. Worker
 
+The Worker source lives at `chatbot/worker.js`. Before deploying, copy it into the wrangler folder (wrangler deploys `worker.js` from there):
+
 ```bash
+cp chatbot/worker.js chatbot/wrangler/worker.js
 cd chatbot/wrangler
 npx wrangler kv namespace create ai-automation-bookings
 npx wrangler kv namespace create ai-automation-limits
