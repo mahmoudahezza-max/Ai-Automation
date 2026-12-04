@@ -1,6 +1,6 @@
 name = "ai-automation-chat"
 main = "worker.js"
-compatibility_date = "2026-12-05"
+compatibility_date = "2026-12-04"
 
 # KV namespace ids are filled in at deploy time. Run:
 #   wrangler kv namespace create ai-automation-bookings
@@ -9,11 +9,11 @@ compatibility_date = "2026-12-05"
 # FILL AT DEPLOY TIME.
 [[kv_namespaces]]
 binding = "BOOKINGS"
-id = "FILL AT DEPLOY TIME"
+id = "784f3d95b0e343a0adccbbefee6aee41"
 
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "FILL AT DEPLOY TIME"
+id = "faaac119e73f4cfeb40cea37f97598b6"
 
 [ai]
 binding = "AI"
