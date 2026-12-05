@@ -449,7 +449,15 @@ function showSignIn() {
   loadGsi()
     .then(function () {
       google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleSignIn });
-      google.accounts.id.renderButton(btnWrap, { theme: "outline", size: "large", text: "signin_with", width: 280 });
+      google.accounts.id.renderButton(btnWrap, { theme: "outline", size: "large", text: "signin_with", width: 280, locale: lang() });
+      /* The button renders asynchronously and grows the card after the
+         initial scroll, so scroll again to keep it fully visible above
+         the quick-reply row instead of clipped below the fold. The
+         iframe loads after renderButton returns, so re-scroll twice
+         on a short delay to catch its final height. */
+      scrollDown();
+      setTimeout(scrollDown, 300);
+      setTimeout(scrollDown, 900);
       /* If the visitor already has an active Google session in this
          browser, Identity Services may sign them in with one tap. The
          button above stays as the fallback either way. */

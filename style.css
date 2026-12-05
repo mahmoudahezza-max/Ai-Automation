@@ -420,11 +420,20 @@ html.js-anim .site-header.is-scrolled {
 }
 
 /* ===== Hero ===== */
+/* The hero is pulled up under the sticky header (negative top margin) and
+   given the same amount of top padding, so the dark gradient extends behind
+   the transparent header at the top of the page. Without this, the header
+   (sticky, in flow) sits above the hero and its transparency shows the
+   white body background, making the white nav links invisible. The
+   min-height is the full viewport because the padding is inside the box
+   (border-box), so the visible hero height is unchanged. */
 .hero {
   position: relative;
   overflow: hidden;
-  min-height: calc(100vh - var(--header-h));
-  min-height: calc(100svh - var(--header-h));
+  margin-top: calc(-1 * var(--header-h));
+  padding-top: var(--header-h);
+  min-height: calc(100vh);
+  min-height: calc(100svh);
   display: grid;
   align-items: center;
   color: var(--white);
