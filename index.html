@@ -20,6 +20,10 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <div class="brand-group">
+        <!-- Mobile menu button: hamburger, as in the new hero reference. -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="القائمة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <a class="brand" href="#top" aria-label="AI Automation">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 34 34">
@@ -36,14 +40,10 @@
           </span>
           <span class="brand-name">AI Automation</span>
         </a>
-        <!-- Mobile menu button: the mockup's 2x2 grid icon (p5), not a hamburger. -->
-        <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="القائمة">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
-        </button>
       </div>
 
       <nav class="site-nav" aria-label="التنقل الرئيسي">
-        <a href="#top" data-i18n="navHome">الرئيسية</a>
+        <a href="#top" class="active" data-i18n="navHome">الرئيسية</a>
         <a href="#trailer" data-i18n="navTrailer">التريلر</a>
         <a href="#curriculum" data-i18n="navCurriculum">المنهج</a>
         <a href="#why" data-i18n="navWhy">لماذا الكورس</a>
@@ -64,7 +64,7 @@
     </div>
 
     <nav class="mobile-nav" id="mobile-nav" aria-label="التنقل الرئيسي">
-      <a href="#top" data-i18n="navHome">الرئيسية</a>
+      <a href="#top" class="active" data-i18n="navHome">الرئيسية</a>
       <a href="#trailer" data-i18n="navTrailer">التريلر</a>
       <a href="#curriculum" data-i18n="navCurriculum">المنهج</a>
       <a href="#why" data-i18n="navWhy">لماذا الكورس</a>
@@ -82,46 +82,54 @@
 
       <div class="container hero-inner">
         <div class="hero-copy">
-          <span class="badge" data-i18n="heroBadge">الدفعة الأولى · ٨ جلسات عملية</span>
+          <span class="badge"><svg class="badge-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg><span data-i18n="heroBadge">الدفعة الأولى • 8 جلسات عملية</span></span>
           <h1 id="hero-title" class="hero-title">
             <span data-i18n="heroTitleA">خلّي الذكاء الاصطناعي</span>
             <span class="hero-highlight" data-i18n="heroTitleB">يشتغل بدالك</span>
           </h1>
           <p class="hero-sub" data-i18n="heroSub">تعلّم الأتمتة بمشاريع حقيقية، من الإيميلات والشات بوت لحد موقعك الكامل.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#booking" data-open-chat data-i18n="ctaBook">احجز مكانك</a>
-            <a class="btn btn-ghost" href="#trailer" data-i18n="ctaTrailer">▶ شاهد التريلر</a>
+            <a class="btn btn-gold" href="#booking" data-open-chat><span data-i18n="ctaBook">احجز مكانك</span><span class="cta-chev" aria-hidden="true">‹</span></a>
+            <a class="btn btn-ghost" href="#trailer"><span data-i18n="ctaTrailer">شاهد التريلر</span><span class="cta-play" aria-hidden="true">▶</span></a>
           </div>
         </div>
 
-        <div class="flow-card" aria-label="Automation flow">
-          <div class="flow-head">
-            <span class="flow-title">AUTOMATION FLOW</span>
-            <span class="flow-live"><span class="live-dot" aria-hidden="true"></span>يعمل الآن</span>
+        <div class="flow-visual" aria-label="Automation flow">
+          <div class="flow-rings" aria-hidden="true"><span class="flow-ring ring-a"></span><span class="flow-ring ring-b"></span></div>
+          <div class="flow-robot" aria-hidden="true">
+            <img class="flow-robot-img" src="assets/robot.jpg" alt="" />
           </div>
-          <div class="flow-nodes">
-            <div class="flow-node">
-              <span class="flow-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-              </span>
-              <span class="flow-label">استلام</span>
+          <span class="float-chip chip-mail" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="float-chip chip-chart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <div class="flow-card" dir="ltr">
+            <div class="flow-head">
+              <span class="flow-title"><span class="flow-title-dot" aria-hidden="true"></span>AUTOMATION FLOW</span>
+              <span class="flow-live"><span class="live-dot" aria-hidden="true"></span>Live</span>
             </div>
-            <span class="flow-link" aria-hidden="true"><span class="flow-light" aria-hidden="true"></span></span>
-            <div class="flow-node">
-              <span class="flow-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 4l1.7 4.6L18 10.3l-4.3 1.7L12 16.6 10.3 12 6 10.3l4.3-1.7z"/></svg>
-              </span>
-              <span class="flow-label">تحليل</span>
+            <div class="flow-nodes">
+              <div class="flow-node">
+                <span class="flow-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                </span>
+                <span class="flow-label" data-i18n="flowLabel1">إيميل وارد</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+              <div class="flow-node">
+                <span class="flow-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/><text x="12" y="14.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="currentColor" stroke="none">AI</text></svg>
+                </span>
+                <span class="flow-label" data-i18n="flowLabel2">تحليل بالذكاء الاصطناعي</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+              <div class="flow-node">
+                <span class="flow-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <span class="flow-label" data-i18n="flowLabel3">رد تلقائي</span>
+              </div>
             </div>
-            <span class="flow-link" aria-hidden="true"><span class="flow-light" aria-hidden="true"></span></span>
-            <div class="flow-node">
-              <span class="flow-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-              </span>
-              <span class="flow-label">رد تلقائي</span>
-            </div>
+            <p class="flow-text"><svg class="flow-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg> Email in → AI reads → reply sent automatically</p>
           </div>
-          <p class="flow-text">Email in → AI reads → reply sent automatically</p>
         </div>
       </div>
     </section>

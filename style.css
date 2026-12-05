@@ -171,7 +171,7 @@ button {
 }
 
 .btn-gold {
-  background: var(--gold);
+  background: linear-gradient(180deg, #f7c948, #e8a93d);
   color: var(--navy);
   box-shadow: 0 10px 24px rgba(232, 180, 74, 0.35);
 }
@@ -379,6 +379,18 @@ html.js-anim .site-header.is-scrolled {
   color: var(--gold);
 }
 
+/* Active nav item: gold text with a gold underline, as in the hero reference. */
+.site-nav a.active {
+  color: var(--gold);
+  opacity: 1;
+  border-bottom: 3px solid var(--gold);
+  padding-bottom: 3px;
+}
+
+.mobile-nav a.active {
+  color: var(--gold);
+}
+
 .header-controls {
   display: flex;
   align-items: center;
@@ -386,7 +398,18 @@ html.js-anim .site-header.is-scrolled {
 }
 
 .header-controls .btn {
-  display: none;
+  display: inline-flex;
+}
+
+/* Header gold CTA carries the same chevron as the hero CTA (‹ in RTL, › in LTR). */
+.header-controls .btn-gold::after {
+  content: "‹";
+  margin-inline-start: 2px;
+  font-weight: 800;
+}
+
+html[dir="ltr"] .header-controls .btn-gold::after {
+  content: "›";
 }
 
 /* Header gold CTA: live fixed size 138x42 (table §2). */
@@ -444,26 +467,30 @@ html.js-anim .site-header.is-scrolled {
   position: absolute;
   inset: 0;
   z-index: 0;
+  /* Static photo background (owner-approved): night port with a container
+     ship, dark navy tones. The overlay below keeps the text legible. */
+  background-image: url("assets/hero-bg.jpg");
+  background-size: cover;
+  background-position: center 55%;
+  background-color: var(--navy);
 }
 
 .hero-gradient {
   position: absolute;
-  inset: -20%;
-  /* Layered hero gradient, CSS only, no images: deep navy #0A1A3C at
-     the bottom lifting to #143A7A toward the top-right, a soft #2E6BFF
-     radial glow behind the headline, and a faint diagonal light sweep.
-     The glow sits on the headline side (right in RTL, left in LTR). */
+  inset: 0;
+  /* Dark overlay over the photo: strongest at the top (header + headline),
+     lighter toward the bottom so the ship stays visible, plus the soft
+     #2E6BFF glow behind the headline. The glow sits on the headline side
+     (right in RTL, left in LTR). */
   background:
-    linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.045) 50%, transparent 58%),
-    radial-gradient(560px 380px at 76% 30%, rgba(46, 107, 255, 0.12), rgba(46, 107, 255, 0) 70%),
-    linear-gradient(to top right, #0a1a3c 0%, #143a7a 100%);
+    radial-gradient(560px 380px at 76% 30%, rgba(46, 107, 255, 0.14), rgba(46, 107, 255, 0) 70%),
+    linear-gradient(to bottom, rgba(5, 15, 34, 0.82), rgba(5, 15, 34, 0.55) 42%, rgba(5, 15, 34, 0.28) 72%, rgba(5, 15, 34, 0.48));
 }
 
 html[dir="ltr"] .hero-gradient {
   background:
-    linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.045) 50%, transparent 58%),
-    radial-gradient(560px 380px at 24% 30%, rgba(46, 107, 255, 0.12), rgba(46, 107, 255, 0) 70%),
-    linear-gradient(to top right, #0a1a3c 0%, #143a7a 100%);
+    radial-gradient(560px 380px at 24% 30%, rgba(46, 107, 255, 0.14), rgba(46, 107, 255, 0) 70%),
+    linear-gradient(to bottom, rgba(5, 15, 34, 0.82), rgba(5, 15, 34, 0.55) 42%, rgba(5, 15, 34, 0.28) 72%, rgba(5, 15, 34, 0.48));
 }
 
 .hero-inner {
@@ -476,7 +503,9 @@ html[dir="ltr"] .hero-gradient {
 }
 
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(47, 182, 201, 0.16);
@@ -486,20 +515,30 @@ html[dir="ltr"] .hero-gradient {
   font-weight: 600;
 }
 
+.badge-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
 .hero-title {
   margin-top: 20px;
-  font-size: clamp(2rem, 6vw, 2.5rem);
+  font-size: clamp(2.4rem, 6vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.18;
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
 
 .hero-highlight {
   display: inline-block;
   width: fit-content;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--aqua), #5dd2e0);
-  color: var(--navy);
+  padding: 2px 18px 6px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #7dd3fc, #38bdf8);
+  color: #0a1a3c;
+  box-shadow: 0 12px 32px rgba(56, 189, 248, 0.35);
 }
 
 .hero-sub {
@@ -522,32 +561,162 @@ html[dir="ltr"] .hero-gradient {
   min-height: 53px;
 }
 
-/* Refined product panel (420x230): deep navy gradient, hairline border,
-   one soft shadow. Header: AUTOMATION FLOW + live chip. Three glass
-   nodes joined by a dashed line with a light travelling along it. */
-.flow-card {
-  width: 420px;
-  max-width: 100%;
-  height: 230px;
-  border-radius: 20px;
-  background: linear-gradient(#0b1f45, #123161);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-  padding: 20px 22px;
-  color: var(--white);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  justify-self: center;
+/* Chevron after the gold CTA text (‹ in RTL, › in LTR) and the play
+   triangle after the trailer CTA text, as in the hero reference. */
+.cta-chev {
+  font-weight: 800;
+  margin-inline-start: 2px;
 }
 
-html.js-anim .flow-card {
+html[dir="ltr"] .cta-chev {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.cta-play {
+  font-size: 0.85em;
+}
+
+/* Hero visual: glowing glass flow panel with a robot above it, orbit rings
+   behind it and two floating chips, as in the new hero reference. The panel
+   itself is LTR (dir="ltr" in the markup): title left, Live chip right,
+   nodes flow envelope -> AI -> check left to right. The gentle float moves
+   the whole composition (robot, rings, panel) together. */
+.flow-visual {
+  position: relative;
+  padding-top: 120px;
+  justify-self: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+html.js-anim .flow-visual {
   animation: flow-float 6s ease-in-out infinite;
 }
 
 @keyframes flow-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
+}
+
+.flow-rings {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.flow-ring {
+  position: absolute;
+  border: 1.5px solid rgba(96, 165, 250, 0.45);
+  border-radius: 50%;
+  box-shadow: 0 0 32px rgba(59, 130, 246, 0.35), inset 0 0 32px rgba(59, 130, 246, 0.12);
+}
+
+.flow-ring.ring-a {
+  width: 116%;
+  height: 320px;
+  left: -8%;
+  top: 100px;
+  transform: rotate(-7deg);
+}
+
+.flow-ring.ring-b {
+  width: 110%;
+  height: 280px;
+  left: -5%;
+  top: 120px;
+  transform: rotate(6deg);
+}
+
+.flow-robot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  z-index: 0;
+}
+
+.flow-robot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Feather the photo's dark background into the hero so no rectangle shows. */
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 65%, transparent 85%);
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 65%, transparent 85%);
+}
+
+.float-chip {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(140, 210, 255, 0.55);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #bfe9ff;
+}
+
+.float-chip svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chip-mail {
+  left: calc(50% - 160px);
+  top: 30px;
+}
+
+.chip-chart {
+  right: calc(50% - 160px);
+  top: 16px;
+}
+
+html.js-anim .float-chip {
+  animation: chip-float 5s ease-in-out infinite;
+}
+
+html.js-anim .chip-chart {
+  animation-delay: 1.2s;
+}
+
+@keyframes chip-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.flow-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 250px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(38, 110, 220, 0.55), rgba(10, 31, 69, 0.78));
+  border: 1.5px solid rgba(125, 211, 252, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.22),
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 48px rgba(56, 130, 246, 0.35);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 20px 22px;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
 }
 
 .flow-head {
@@ -558,20 +727,31 @@ html.js-anim .flow-card {
 }
 
 .flow-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #9fb3d9;
+  color: #cfe3ff;
+}
+
+.flow-title-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
 }
 
 .flow-live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(52, 211, 153, 0.12);
-  color: #34d399;
+  background: #22c55e;
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
 }
@@ -580,7 +760,7 @@ html.js-anim .flow-card {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #34d399;
+  background: #fff;
 }
 
 html.js-anim .live-dot {
@@ -623,20 +803,21 @@ html.js-anim .flow-node:nth-child(5) {
 }
 
 .flow-icon {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(140, 210, 255, 0.55);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45), inset 0 0 12px rgba(56, 189, 248, 0.25);
   display: grid;
   place-items: center;
-  color: #8fe3ef;
+  color: #dff3ff;
 }
 
 .flow-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -646,42 +827,49 @@ html.js-anim .flow-node:nth-child(5) {
 
 .flow-label {
   font-size: 11px;
-  color: #b9c8e4;
+  color: #c7d6f2;
   white-space: nowrap;
 }
 
-.flow-link {
-  position: relative;
+/* Glowing arrow between the nodes, as in the reference (replaces the old
+   dashed line with its travelling light). */
+.flow-arrow {
   flex: 1;
-  margin-top: 21px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  display: grid;
+  place-items: center;
+  color: #38bdf8;
+  margin-top: 14px;
 }
 
-.flow-light {
-  position: absolute;
-  top: -3px;
-  inset-inline-start: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8fe3ef;
-  box-shadow: 0 0 8px rgba(143, 227, 239, 0.9);
-}
-
-html.js-anim .flow-light {
-  animation: flow-travel 3s linear infinite;
-}
-
-@keyframes flow-travel {
-  0% { inset-inline-start: 0; opacity: 0; }
-  12% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { inset-inline-start: calc(100% - 6px); opacity: 0; }
+.flow-arrow svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
 }
 
 .flow-text {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 11px;
-  color: #8fa6cc;
+  color: #dbeafe;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.flow-bolt {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: #fbbf24;
 }
 
 /* ===== Trailer + how it works ===== */
@@ -1342,9 +1530,38 @@ html.js-anim .reveal.is-visible {
   .session-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
 
-  .header-controls .btn {
-    display: inline-flex;
+/* Compact header on small screens so the hamburger, brand, sound, language
+   switch and gold CTA all fit in one row, as in the mobile reference. */
+@media (max-width: 639px) {
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand-name {
+    font-size: 0.95rem;
+  }
+
+  .header-controls {
+    gap: 6px;
+  }
+
+  .header-controls .btn-sm {
+    min-width: 0;
+    height: 38px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .lang-switch span {
+    padding: 5px 9px;
+  }
+
+  .icon-btn,
+  .mobile-menu-btn {
+    width: 36px;
+    height: 36px;
   }
 }
 
@@ -1403,8 +1620,8 @@ html.js-anim .reveal.is-visible {
     padding: 80px 0;
   }
 
-  /* Flow panel: fixed 420 px, hugs the far side of its column. */
-  .flow-card {
+  /* Hero visual: hugs the far side of its column. */
+  .flow-visual {
     justify-self: end;
   }
 }
@@ -1412,6 +1629,56 @@ html.js-anim .reveal.is-visible {
 @media (min-width: 1024px) {
   .session-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Mobile hero, as in the phone reference: centred copy (badge, headline with
+   its highlight box, subtitle, CTAs), then the flow panel with its robot
+   below. The photo background keeps the ship visible at the bottom. */
+@media (max-width: 899px) {
+  .hero-inner {
+    text-align: center;
+    padding: 40px 0 56px;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-title {
+    justify-items: center;
+  }
+
+  .hero-sub {
+    margin-inline: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-bg {
+    background-position: 15% 100%;
+  }
+
+  .flow-visual {
+    padding-top: 96px;
+  }
+
+  .flow-robot {
+    width: 110px;
+  }
+
+  .chip-mail {
+    left: calc(50% - 100px);
+    top: 26px;
+  }
+
+  .chip-chart {
+    right: calc(50% - 100px);
+    top: 14px;
   }
 }
 
