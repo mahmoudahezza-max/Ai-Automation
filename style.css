@@ -1174,8 +1174,9 @@ img.brand-mark {
   height: 56px;
   border-radius: 50%;
   border: none;
-  background: var(--aqua);
-  color: var(--white);
+  /* Gold like the Atmatek icon (gold tile, navy mark), owner's call. */
+  background: var(--gold);
+  color: #0a1a3c;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1198,9 +1199,10 @@ img.brand-mark {
 }
 
 /* ===== Floating WhatsApp button ===== */
-/* Same 56x56 circle as the chat button, WhatsApp green, fixed to the
-   bottom-LEFT edge in both languages (owner's call, 2026-12-05). Links
-   straight to the owner's WhatsApp (wa.me/201143696699). */
+/* Same 56x56 circle as the chat button, gold like the Atmatek icon
+   (NOT WhatsApp green, owner's call, 2026-12-05), fixed to the
+   bottom-LEFT edge in both languages. Links straight to the owner's
+   WhatsApp (wa.me/201143696699). */
 .wa-fab {
   position: fixed;
   bottom: 24px;
@@ -1210,8 +1212,8 @@ img.brand-mark {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #25d366;
-  color: #fff;
+  background: var(--gold);
+  color: #0a1a3c;
   display: grid;
   place-items: center;
   box-shadow: var(--shadow-navy);
@@ -1237,8 +1239,9 @@ img.brand-mark {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--gold);
-  color: var(--navy);
+  /* Navy dot on the gold button (a gold dot would vanish on gold). */
+  background: var(--navy);
+  color: var(--white);
   border: 2px solid var(--white);
   font-size: 0.7rem;
   font-weight: 800;
