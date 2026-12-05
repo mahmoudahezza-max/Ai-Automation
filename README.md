@@ -188,6 +188,8 @@ No secret is ever committed. API keys and tokens stay in Wrangler secrets or env
 | `POST /reject` `{orderRef, reason}` | Admin | Reject a booking, optional reason |
 | `POST /grant` `{orderRef}` | Admin | Grant course access to the student |
 | `POST /notes` `{orderRef, note}` | Admin | Save a note on a booking |
+| `POST /test-booking` `{}` | Admin | Create one clearly-marked test booking (pending, full course, no receipt, no AI check) |
+| `POST /delete-booking` `{orderRef}` | Admin | Delete a TEST booking only; refuses real bookings |
 | `POST /videos` `{session, published}` | Admin | Toggle a session published or not |
 | `GET /audit` | Admin | Activity log (timestamp, actor, action) |
 | `GET /screenshot?orderRef=` | Admin | Private screenshot, admin Bearer token only |
@@ -202,6 +204,7 @@ How to test the lock end to end, using the throwaway test clips:
 
 1. **No grant, nothing plays.** Sign out, or sign in with a Google account that has no grant. The sessions show locked (lock icon and a "مقفل" badge), clicking one plays nothing, and `GET /play?session=1` with that account's token returns 403.
 2. **Grant, then play.** Submit a test booking in the chat, approve it in the admin, grant access, then sign in to `course.html` as the buyer. The sessions unlock and play. Each clip is 12 seconds, labelled on screen as a test video, with a "فيديو تجريبي" badge on the player and on every session row.
+   **Faster: the admin's "Test booking" button.** In the dashboard, "حجز تجريبي" creates one pending test booking (full course, buyer email `mahmoudhezza2003@gmail.com`) with no receipt and no AI check, so the whole approve/reject/grant/notes flow can be tried without a real payment. Only one test booking exists at a time. It is excluded from the totals and revenue, and it is marked "تجريبي" everywhere. Delete it with "مسح الحجز التجريبي" in its detail panel; the delete endpoint refuses real bookings.
 3. **No direct video URL works without a grant.** `GET /stream?session=1` without a token returns 403. A token issued for another session returns 403 when used for a different session. An expired token (older than 5 minutes) returns 403.
 4. **Watermark.** While a video plays, check that the buyer's name and email appear as a watermark on the video, that it moves to a new random spot every 10 to 15 seconds, and that a small static copy stays in the corner.
 

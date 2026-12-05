@@ -92,6 +92,7 @@
   .pill.pending{ background:var(--amber-bg); color:var(--amber); }
   .pill.approved{ background:var(--green-bg); color:var(--green); }
   .pill.rejected{ background:var(--red-bg); color:var(--red); }
+  .pill.test{ background:#FEF3C7; color:#92400E; }
   .ai{ font-weight:700; font-size:13px; white-space:nowrap; }
   .ai .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-inline-end:5px; }
   .ai.verified{ color:var(--green); } .ai.verified .dot{ background:var(--green); }
@@ -282,6 +283,7 @@
             <button type="button" class="tab rejected" data-status="rejected"><span data-i18n="tabRejected">مرفوض</span> <span id="countRejected"></span></button>
           </div>
           <button type="button" class="btn btn-ghost" id="refreshBtn" data-i18n="refresh">تحديث</button>
+          <button type="button" class="btn btn-navy" id="testBookingBtn" data-i18n="testBooking">حجز تجريبي</button>
         </div>
         <div class="table-wrap"><table>
           <thead><tr>
@@ -324,6 +326,9 @@
             <div class="actions">
               <button type="button" class="btn btn-navy" id="grantBtn" data-i18n="grant">فتح الوصول</button>
               <button type="button" class="btn btn-ghost" id="noteBtn" data-i18n="notes">ملاحظات</button>
+            </div>
+            <div class="actions" id="testActions" style="display:none">
+              <button type="button" class="btn btn-red-outline" id="deleteTestBtn" data-i18n="deleteTest">مسح الحجز التجريبي</button>
             </div>
             <p class="approve-note" data-i18n="approveNote">الموافقة بتفتح مكتبة الفيديوهات وبتبعت للطالب رسالة واتساب.</p>
             <div id="notesList"></div>
@@ -449,6 +454,13 @@
       okGranted: "تم فتح الوصول للطالب.",
       okNote: "تم حفظ الملاحظة.",
       okPublished: "تم تحديث حالة النشر.",
+      testBooking: "حجز تجريبي", deleteTest: "مسح الحجز التجريبي",
+      testBadge: "تجريبي", aiTest: "تجريبي",
+      testNoReceipt: "حجز تجريبي، مفيش إيصال تحويل.",
+      okTestCreated: "تم إنشاء حجز تجريبي.",
+      okTestDeleted: "تم مسح الحجز التجريبي.",
+      testExists: "فيه حجز تجريبي موجود بالفعل.",
+      confirmDeleteTest: "متأكد إنك عايز تمسح الحجز التجريبي ده؟",
       rejectReason: "سبب الرفض (اختياري):",
       notePrompt: "اكتب الملاحظة:",
       confirmApprove: "متأكد إنك عايز توافق على الحجز ده؟",
@@ -511,6 +523,13 @@
       okGranted: "Access granted to the student.",
       okNote: "Note saved.",
       okPublished: "Publish status updated.",
+      testBooking: "Test booking", deleteTest: "Delete test booking",
+      testBadge: "TEST", aiTest: "Test",
+      testNoReceipt: "Test booking, no transfer receipt.",
+      okTestCreated: "Test booking created.",
+      okTestDeleted: "Test booking deleted.",
+      testExists: "A test booking already exists.",
+      confirmDeleteTest: "Delete this test booking?",
       rejectReason: "Rejection reason (optional):",
       notePrompt: "Write the note:",
       confirmApprove: "Are you sure you want to approve this booking?",
@@ -565,6 +584,7 @@
   }
   function aiOf(b){ return b.ai || b.verification || b.aiCheck || {}; }
   function aiStatus(b){
+    if (b.isTest) return "test";
     var a = aiOf(b);
     var s = String(a.status || a.result || "").toLowerCase();
     if(s.indexOf("verif") !== -1 || s === "ok" || s === "pass") return "verified";
@@ -576,6 +596,7 @@
   function aiLabel(b){
     var a = aiOf(b), st = aiStatus(b), conf = a.confidence;
     var pct = (conf !== undefined && conf !== null) ? (" " + Math.round(Number(conf) <= 1 ? Number(conf) * 100 : Number(conf)) + "%") : "";
+    if(st === "test") return t("aiTest");
     if(st === "verified") return t("aiVerified") + pct;
     if(st === "duplicate") return t("aiDuplicate");
     if(st === "mismatch") return t("aiMismatch") + pct;
@@ -630,16 +651,19 @@
   }
 
   /* ---------- Stats ---------- */
+  /* Test bookings are excluded from the totals, so the real numbers stay
+     clean while the admin tries the flow. */
   function renderStats(){
-    var total = bookings.length;
-    var pending = bookings.filter(function(b){ return statusOf(b) === "pending"; }).length;
-    var approved = bookings.filter(function(b){ return statusOf(b) === "approved"; });
+    var real = bookings.filter(function(b){ return !b.isTest; });
+    var total = real.length;
+    var pending = real.filter(function(b){ return statusOf(b) === "pending"; }).length;
+    var approved = real.filter(function(b){ return statusOf(b) === "approved"; });
     var revenue = 0, currency = "";
     approved.forEach(function(b){
       var a = Number(b.amount); if(isFinite(a)) revenue += a;
       if(!currency && b.currency) currency = b.currency;
     });
-    var reviewed = bookings.filter(function(b){ return aiOf(b).confidence !== undefined && aiOf(b).confidence !== null; });
+    var reviewed = real.filter(function(b){ return aiOf(b).confidence !== undefined && aiOf(b).confidence !== null; });
     var verified = reviewed.filter(function(b){ return aiStatus(b) === "verified"; }).length;
     $("statTotal").textContent = total;
     $("statTotalSub").textContent = "";
@@ -669,6 +693,7 @@
     var who = el("div", null, "who");
     var wrap = el("div");
     wrap.appendChild(el("b", b.name || b.studentName || t("noName")));
+    if (b.isTest) wrap.appendChild(el("span", t("testBadge"), "pill test"));
     wrap.appendChild(el("span", b.email || ""));
     appendGoogleIdentity(wrap, b);
     who.appendChild(wrap);
@@ -757,7 +782,8 @@
     if(!selected) return;
     var b = selected, a = aiOf(b);
     $("detailName").textContent = b.name || b.studentName || t("noName");
-    $("detailRef").textContent = (b.orderRef ? ("#" + b.orderRef) : "") + " · " + planLabel(b);
+    $("detailRef").textContent = (b.orderRef ? ("#" + b.orderRef) : "") + " · " + planLabel(b) + (b.isTest ? " · " + t("testBadge") : "");
+    $("testActions").style.display = b.isTest ? "flex" : "none";
     var gBox = $("detailGoogle");
     if(b.google && b.google.verified){
       gBox.style.display = "block";
@@ -789,6 +815,7 @@
   }
   function renderShot(b){
     var wrap = $("shotWrap"); wrap.innerHTML = "";
+    if (b.isTest) { wrap.appendChild(el("p", t("testNoReceipt"), "muted")); return; }
     var src = b.screenshotDataUrl || b.screenshot || b.image || b.imageData || "";
     if(typeof src === "string" && src.indexOf("data:") === 0){
       var img = el("img"); img.src = src; img.alt = t("shotTitle");
@@ -857,6 +884,29 @@
     if(!r.ok){ toast(t("errAction")); return; }
     toast(t("okNote"));
     await loadBookings();
+  });
+  /* ---------- Test booking: create one, delete it when done ---------- */
+  $("testBookingBtn").addEventListener("click", async function(){
+    var r;
+    try{
+      r = await api("/test-booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    }catch(e){ toast(t("errConn")); return; }
+    if(r.status === 401){ showAuth(t("errSession")); return; }
+    if(r.status === 403){ showAuth(t("errForbidden")); return; }
+    if(r.status === 409){ toast(t("testExists")); await loadBookings(); return; }
+    if(!r.ok){ toast(t("errAction")); return; }
+    toast(t("okTestCreated"));
+    await loadBookings();
+  });
+  $("deleteTestBtn").addEventListener("click", async function(){
+    if(!selected || !selected.isTest) return;
+    if(!confirm(t("confirmDeleteTest"))) return;
+    var ok = await doAction("/delete-booking", { orderRef: selected.orderRef }, t("okTestDeleted"));
+    if(ok){
+      selected = null;
+      $("detailCard").style.display = "none";
+      $("bookingsLayout").classList.remove("has-detail");
+    }
   });
   $("refreshBtn").addEventListener("click", loadBookings);
 
