@@ -76,33 +76,22 @@
 
     <!-- ===== 1. Hero ===== -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-bg" aria-hidden="true">
-        <div class="hero-gradient"></div>
-      </div>
-
       <div class="container hero-inner">
         <div class="hero-copy">
-          <span class="badge"><svg class="badge-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg><span data-i18n="heroBadge">الدفعة الأولى • 8 جلسات عملية</span></span>
+          <span class="badge"><span class="badge-dot" aria-hidden="true"></span><span data-i18n="heroBadge">الدفعة الأولى • 8 جلسات عملية</span></span>
           <h1 id="hero-title" class="hero-title">
             <span data-i18n="heroTitleA">خلّي الذكاء الاصطناعي</span>
             <span class="hero-highlight" data-i18n="heroTitleB">يشتغل بدالك</span>
           </h1>
           <p class="hero-sub" data-i18n="heroSub">تعلّم الأتمتة بمشاريع حقيقية، من الإيميلات والشات بوت لحد موقعك الكامل.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#booking" data-open-chat><span data-i18n="ctaBook">احجز مكانك</span><span class="cta-chev" aria-hidden="true">‹</span></a>
+            <a class="btn btn-gold" href="#booking" data-open-chat><span data-i18n="ctaBook">احجز مكانك</span></a>
             <a class="btn btn-ghost" href="#trailer"><span data-i18n="ctaTrailer">شاهد التريلر</span><span class="cta-play" aria-hidden="true">▶</span></a>
           </div>
         </div>
 
-        <div class="flow-visual" aria-label="Course sessions">
-          <div class="flow-rings" aria-hidden="true"><span class="flow-ring ring-a"></span><span class="flow-ring ring-b"></span></div>
-          <div class="flow-robot" aria-hidden="true">
-            <img class="flow-robot-img" src="assets/robot.jpg" alt="" />
-          </div>
-          <span class="float-chip chip-mail" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-          <span class="float-chip chip-chart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-          <div class="sessions-card">
-            <div class="sessions-head">
+        <div class="sessions-card">
+          <div class="sessions-head">
               <span class="sessions-title" data-i18n="sessionsTitle">الكورس بيغطي</span>
               <span class="sessions-chip" data-i18n="sessionsChip">٨ جلسات</span>
             </div>
@@ -116,7 +105,6 @@
               <li class="session-row"><span class="hero-session-num" data-i18n="sessionNum7">٧</span><span class="session-name" data-i18n="session7">الدومين و GitHub</span></li>
               <li class="session-row"><span class="hero-session-num" data-i18n="sessionNum8">٨</span><span class="session-name" data-i18n="session8">المستوى المتقدم ومليار توكن</span></li>
             </ul>
-          </div>
         </div>
       </div>
     </section>
@@ -124,50 +112,46 @@
     <!-- ===== 2. Trailer + how it works ===== -->
     <section class="section trailer" id="trailer" aria-labelledby="trailer-title">
       <div class="container trailer-grid">
-        <div class="trailer-media reveal">
-          <p class="eyebrow" data-i18n="trailerEyebrow">تريلر تشويقي</p>
-          <!-- Slot 1: TRAILER. Public marketing video. When the real file
-               arrives it goes to videos/trailer.mp4 and this placeholder
-               swaps for a <video playsinline muted> with the same custom
-               chrome (object-fit cover). Duration ١٢ ثانية, per the owner. -->
-          <figure class="video-slot" id="trailer-video" aria-label="تريلر تشويقي">
-            <div class="video-placeholder">
-              <button class="play-btn" type="button" aria-label="تشغيل التريلر" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-              </button>
-              <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ١٢ ثانية</span>
-            </div>
-          </figure>
-        </div>
-
-        <div class="how-copy reveal">
+        <div class="trailer-head reveal">
           <h2 id="trailer-title" data-i18n="trailerTitle">إزاي الكورس بيشتغل؟</h2>
-          <ol class="steps">
-            <li>
-              <span class="step-num" aria-hidden="true">1</span>
-              <span class="step-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <h3 data-i18n="step1Title">احجز مكانك</h3>
-              <p data-i18n="step1Desc">من الشات بوت في دقيقتين</p>
-            </li>
-            <li>
-              <span class="step-num" aria-hidden="true">2</span>
-              <span class="step-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
-              </span>
-              <h3 data-i18n="step2Title">حوّل وارفع الإيصال</h3>
-              <p data-i18n="step2Desc">فودافون كاش أو انستا باي</p>
-            </li>
-            <li>
-              <span class="step-num" aria-hidden="true">3</span>
-              <span class="step-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
-              </span>
-              <h3 data-i18n="step3Title">ادخل المكتبة</h3>
-              <p data-i18n="step3Desc">فيديوهات الكورس تتفتح لك</p>
-            </li>
-          </ol>
+          <p class="trailer-sub" data-i18n="trailerSub">٣ خطوات بسيطة وتكون معانا في الدفعة الجديدة</p>
+        </div>
+        <div class="trailer-body">
+          <div class="trailer-media reveal">
+            <!-- Slot 1: TRAILER. Public marketing video. When the real file
+                 arrives it goes to videos/trailer.mp4 and this placeholder
+                 swaps for a <video playsinline muted> with the same custom
+                 chrome (object-fit cover). Duration ١٢ ثانية, per the owner. -->
+            <figure class="video-slot" id="trailer-video" aria-label="تريلر تشويقي">
+              <div class="video-placeholder">
+                <span class="trailer-chip" data-i18n="trailerChip">تريلر الكورس</span>
+                <button class="play-btn" type="button" aria-label="تشغيل التريلر" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ١٢ ثانية</span>
+              </div>
+            </figure>
+          </div>
+
+          <div class="how-copy reveal">
+            <ol class="steps">
+              <li>
+                <span class="step-num" aria-hidden="true">١</span>
+                <h3 data-i18n="step1Title">احجز مكانك</h3>
+                <p data-i18n="step1Desc">من الشات بوت في دقيقتين</p>
+              </li>
+              <li>
+                <span class="step-num" aria-hidden="true">٢</span>
+                <h3 data-i18n="step2Title">حوّل وارفع الإيصال</h3>
+                <p data-i18n="step2Desc">فودافون كاش أو انستا باي</p>
+              </li>
+              <li>
+                <span class="step-num" aria-hidden="true">٣</span>
+                <h3 data-i18n="step3Title">ادخل المكتبة</h3>
+                <p data-i18n="step3Desc">فيديوهات الكورس تتفتح لك</p>
+              </li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>

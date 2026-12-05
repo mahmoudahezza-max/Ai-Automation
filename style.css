@@ -234,17 +234,19 @@ button {
 }
 
 /* ===== Header ===== */
-/* One header style everywhere, 72 px tall. Default (no-JS) is solid token
-   navy so text stays readable over light sections. With JS, the header is
-   transparent over the dark-navy hero gradient (mockup p2: no band, no
-   divider) and turns solid token navy #0B2A4A once scrolled past the hero
-   (.is-scrolled, toggled in script.js). */
+/* One header style everywhere, 72 px tall, flat very-dark navy #070F22 to
+   match the hero (SOLMARA-style reference): no band, no divider, same
+   colour as the hero so the sticky header blends into it. Default (no-JS)
+   is the same solid colour so text stays readable. With JS, the header is
+   transparent over the flat hero (same colour either way) and keeps the
+   solid colour plus a shadow once scrolled (.is-scrolled, toggled in
+   script.js). */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--header-h);
-  background: var(--navy);
+  background: #070f22;
   color: var(--white);
 }
 
@@ -253,8 +255,8 @@ html.js-anim .site-header {
 }
 
 html.js-anim .site-header.is-scrolled {
-  background: var(--navy);
-  box-shadow: 0 8px 24px rgba(11, 42, 74, 0.25);
+  background: #070f22;
+  box-shadow: 0 8px 24px rgba(7, 15, 34, 0.35);
 }
 
 .brand-group {
@@ -325,11 +327,11 @@ html.js-anim .site-header.is-scrolled {
   position: absolute;
   top: 100%;
   inset-inline: 0;
-  background: var(--navy);
+  background: #070f22;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding: 8px 16px 16px;
   flex-direction: column;
-  box-shadow: 0 18px 30px rgba(11, 42, 74, 0.35);
+  box-shadow: 0 18px 30px rgba(7, 15, 34, 0.4);
 }
 
 .mobile-nav.open {
@@ -401,17 +403,6 @@ html.js-anim .site-header.is-scrolled {
   display: inline-flex;
 }
 
-/* Header gold CTA carries the same chevron as the hero CTA (‹ in RTL, › in LTR). */
-.header-controls .btn-gold::after {
-  content: "‹";
-  margin-inline-start: 2px;
-  font-weight: 800;
-}
-
-html[dir="ltr"] .header-controls .btn-gold::after {
-  content: "›";
-}
-
 /* Header gold CTA: live fixed size 138x42 (table §2). */
 .header-controls .btn-sm {
   min-width: 138px;
@@ -437,60 +428,29 @@ html[dir="ltr"] .header-controls .btn-gold::after {
 }
 
 .lang-switch span.is-active {
-  background: var(--white);
-  color: var(--ocean);
+  background: var(--gold);
+  color: #0a1a3c;
   opacity: 1;
 }
 
 /* ===== Hero ===== */
-/* The hero is pulled up under the sticky header (negative top margin) and
-   given the same amount of top padding, so the dark gradient extends behind
-   the transparent header at the top of the page. Without this, the header
-   (sticky, in flow) sits above the hero and its transparency shows the
-   white body background, making the white nav links invisible. The
-   min-height is the full viewport because the padding is inside the box
-   (border-box), so the visible hero height is unchanged. */
+/* Flat very-dark navy #070F22 (SOLMARA-style reference): no photo, no
+   gradient, no robot. The hero is pulled up under the sticky header
+   (negative top margin) and given the same amount of top padding, so the
+   dark background extends behind the transparent header at the top of the
+   page. Without this, the header (sticky, in flow) sits above the hero and
+   its transparency shows the white body background, making the white nav
+   links invisible. The hero is content-height (no 100vh): the reference
+   hero is compact so the white card below shows on the first screen. */
 .hero {
   position: relative;
   overflow: hidden;
   margin-top: calc(-1 * var(--header-h));
   padding-top: var(--header-h);
-  min-height: calc(100vh);
-  min-height: calc(100svh);
   display: grid;
   align-items: center;
   color: var(--white);
-  background: var(--navy);
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  /* Static photo background (owner-approved): night port with a container
-     ship, dark navy tones. The overlay below keeps the text legible. */
-  background-image: url("assets/hero-bg.jpg");
-  background-size: cover;
-  background-position: center 55%;
-  background-color: var(--navy);
-}
-
-.hero-gradient {
-  position: absolute;
-  inset: 0;
-  /* Dark overlay over the photo: strongest at the top (header + headline),
-     lighter toward the bottom so the ship stays visible, plus the soft
-     #2E6BFF glow behind the headline. The glow sits on the headline side
-     (right in RTL, left in LTR). */
-  background:
-    radial-gradient(560px 380px at 76% 30%, rgba(46, 107, 255, 0.14), rgba(46, 107, 255, 0) 70%),
-    linear-gradient(to bottom, rgba(5, 15, 34, 0.82), rgba(5, 15, 34, 0.55) 42%, rgba(5, 15, 34, 0.28) 72%, rgba(5, 15, 34, 0.48));
-}
-
-html[dir="ltr"] .hero-gradient {
-  background:
-    radial-gradient(560px 380px at 24% 30%, rgba(46, 107, 255, 0.14), rgba(46, 107, 255, 0) 70%),
-    linear-gradient(to bottom, rgba(5, 15, 34, 0.82), rgba(5, 15, 34, 0.55) 42%, rgba(5, 15, 34, 0.28) 72%, rgba(5, 15, 34, 0.48));
+  background: #070f22;
 }
 
 .hero-inner {
@@ -508,18 +468,20 @@ html[dir="ltr"] .hero-gradient {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(47, 182, 201, 0.16);
-  border: 1px solid rgba(47, 182, 201, 0.4);
-  color: #bdeff6;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-.badge-icon {
-  width: 17px;
-  height: 17px;
+.badge-dot {
+  width: 8px;
+  height: 8px;
   flex-shrink: 0;
-  fill: currentColor;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(232, 180, 74, 0.9);
 }
 
 .hero-title {
@@ -532,13 +494,7 @@ html[dir="ltr"] .hero-gradient {
 }
 
 .hero-highlight {
-  display: inline-block;
-  width: fit-content;
-  padding: 2px 18px 6px;
-  border-radius: 16px;
-  background: linear-gradient(90deg, #7dd3fc, #38bdf8);
-  color: #0a1a3c;
-  box-shadow: 0 12px 32px rgba(56, 189, 248, 0.35);
+  color: var(--gold);
 }
 
 .hero-sub {
@@ -561,150 +517,34 @@ html[dir="ltr"] .hero-gradient {
   min-height: 53px;
 }
 
-/* Chevron after the gold CTA text (‹ in RTL, › in LTR) and the play
-   triangle after the trailer CTA text, as in the hero reference. */
-.cta-chev {
-  font-weight: 800;
-  margin-inline-start: 2px;
-}
-
-html[dir="ltr"] .cta-chev {
-  display: inline-block;
-  transform: scaleX(-1);
-}
-
+/* Play triangle after the trailer CTA text, inside a dark circle, as in
+   the SOLMARA-style reference. */
 .cta-play {
-  font-size: 0.85em;
-}
-
-/* Hero visual: session-list panel with a robot above it, orbit rings
-   behind it and two floating chips. The panel is RTL (the site's default):
-   header label on the right, "٨ جلسات" chip on the left. The gentle float
-   moves the whole composition (robot, rings, panel) together. */
-.flow-visual {
-  position: relative;
-  padding-top: 120px;
-  justify-self: center;
-  width: 100%;
-  max-width: 560px;
-}
-
-html.js-anim .flow-visual {
-  animation: flow-float 6s ease-in-out infinite;
-}
-
-@keyframes flow-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-.flow-rings {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.flow-ring {
-  position: absolute;
-  border: 1.5px solid rgba(96, 165, 250, 0.45);
-  border-radius: 50%;
-  box-shadow: 0 0 32px rgba(59, 130, 246, 0.35), inset 0 0 32px rgba(59, 130, 246, 0.12);
-}
-
-.flow-ring.ring-a {
-  width: 116%;
-  height: 400px;
-  left: -8%;
-  top: 100px;
-  transform: rotate(-7deg);
-}
-
-.flow-ring.ring-b {
-  width: 110%;
-  height: 360px;
-  left: -5%;
-  top: 120px;
-  transform: rotate(6deg);
-}
-
-.flow-robot {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 140px;
-  z-index: 0;
-}
-
-.flow-robot-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* Feather the photo's dark background into the hero so no rectangle shows. */
-  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 65%, transparent 85%);
-  mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 65%, transparent 85%);
-}
-
-.float-chip {
-  position: absolute;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: rgba(56, 189, 248, 0.22);
-  border: 1px solid rgba(140, 210, 255, 0.55);
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #bfe9ff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--gold);
+  font-size: 0.7em;
 }
 
-.float-chip svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.chip-mail {
-  left: calc(50% - 160px);
-  top: 30px;
-}
-
-.chip-chart {
-  right: calc(50% - 160px);
-  top: 16px;
-}
-
-html.js-anim .float-chip {
-  animation: chip-float 5s ease-in-out infinite;
-}
-
-html.js-anim .chip-chart {
-  animation-delay: 1.2s;
-}
-
-@keyframes chip-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-/* Session-list panel: the 8 sessions of the course, replacing the old
-   automation-flow card. Compact glass panel: translucent white fill,
-   hairline white border, 18px padding, 10px gaps between rows. */
+/* Session-list panel: the 8 sessions of the course. Solid dark-navy panel
+   (#131929) on the flat hero, hairline white border, 18px padding, 10px
+   gaps between rows. The panel is RTL (the site's default): header label
+   on the right, "٨ جلسات" chip on the left. */
 .sessions-card {
   position: relative;
   z-index: 1;
   width: 100%;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  max-width: 560px;
+  justify-self: center;
+  border-radius: 16px;
+  background: #131929;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 18px;
   color: var(--white);
 }
@@ -782,21 +622,47 @@ html.js-anim .chip-chart {
 
 /* ===== Trailer + how it works ===== */
 /* One white container overlapping the hero bottom (margin-top -64px),
-   holding the three step cards and the 16:9 trailer in a single row. */
+   holding the header row (title right, subtitle left) and, below it, the
+   three step cards plus the 16:9 trailer in a single row. The section
+   background is the same flat dark navy as the hero, so the white card
+   floats on dark, as in the SOLMARA-style reference. */
 .section.trailer {
   position: relative;
   z-index: 2;
   margin-top: -64px;
   padding-top: 0;
+  background: #070f22;
 }
 
 .trailer-grid {
-  display: grid;
-  gap: 20px;
   background: var(--white);
   border-radius: 24px;
   box-shadow: 0 24px 60px rgba(10, 26, 60, 0.12);
   padding: 24px;
+}
+
+.trailer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.trailer-head h2 {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  color: #0a1628;
+}
+
+.trailer-sub {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.trailer-body {
+  display: grid;
+  gap: 20px;
 }
 
 .trailer-media {
@@ -804,17 +670,9 @@ html.js-anim .chip-chart {
   flex-direction: column;
 }
 
-.trailer-media .eyebrow {
-  margin-bottom: 12px;
-}
-
 .how-copy {
   display: flex;
   flex-direction: column;
-}
-
-.how-copy h2 {
-  font-size: clamp(1.4rem, 3vw, 1.625rem);
 }
 
 .steps {
@@ -833,39 +691,32 @@ html.js-anim .chip-chart {
   gap: 10px;
   padding: 20px;
   min-height: 150px;
-  background: var(--white);
-  border: 1px solid #e6ecf7;
+  background: #f6f7fb;
   border-radius: 16px;
-  box-shadow: var(--shadow-soft);
+}
+
+/* Gold underline accent at the bottom of each step card, as in the
+   SOLMARA-style reference. margin-top: auto pushes it to the card bottom. */
+.steps li::after {
+  content: "";
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--gold);
+  margin-top: auto;
 }
 
 .step-num {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: #0a1a3c;
-  color: var(--white);
+  border-radius: 10px;
+  background: var(--gold);
+  color: #0a1a3c;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1;
-}
-
-.step-icon {
-  display: grid;
-  place-items: center;
-  color: #e8b23a;
-}
-
-.step-icon svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .steps h3 {
@@ -879,8 +730,8 @@ html.js-anim .chip-chart {
 }
 
 @media (min-width: 900px) {
-  .trailer-grid {
-    grid-template-columns: 1fr 46%;
+  .trailer-body {
+    grid-template-columns: 1fr 32%;
     align-items: stretch;
   }
 
@@ -897,11 +748,6 @@ html.js-anim .chip-chart {
   .trailer-media {
     grid-column: 2;
     grid-row: 1;
-  }
-
-  /* Lines the trailer top up with the top of the step cards. */
-  .trailer-media .eyebrow {
-    margin-bottom: 28px;
   }
 
   .steps {
@@ -1179,13 +1025,27 @@ html.js-anim .chip-chart {
   font-size: 0.9rem;
 }
 
-/* Trailer player (16:9, ~46% of the white container, height matched to
-   the steps row): flat #0B1F45 cover, 64px gold play button, duration
-   bottom-left. The real <video> (when it arrives) fills the frame with
-   object-fit cover, plays inline and stays muted until clicked. */
+/* Trailer player (16:9): flat #0B1326 cover, 64px gold play button, chip
+   top-right, caption bottom-right. The real <video> (when it arrives) fills
+   the frame with object-fit cover, plays inline and stays muted until
+   clicked. */
 #trailer-video .video-placeholder {
   border-radius: 16px;
-  background: #0b1f45;
+  background: #0b1326;
+}
+
+.trailer-chip {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 1;
 }
 
 #trailer-video video {
@@ -1212,7 +1072,7 @@ html.js-anim .chip-chart {
 }
 
 #trailer-video .video-caption {
-  inset-inline: auto 14px;
+  inset-inline: 14px auto;
   bottom: 12px;
   display: block;
   color: #cbd5e1;
@@ -1528,8 +1388,8 @@ html.js-anim .reveal.is-visible {
     padding: 80px 0;
   }
 
-  /* Hero visual: hugs the far side of its column. */
-  .flow-visual {
+  /* Session panel: hugs the far side of its column. */
+  .sessions-card {
     justify-self: end;
   }
 }
@@ -1540,9 +1400,8 @@ html.js-anim .reveal.is-visible {
   }
 }
 
-/* Mobile hero, as in the phone reference: centred copy (badge, headline with
-   its highlight box, subtitle, CTAs), then the flow panel with its robot
-   below. The photo background keeps the ship visible at the bottom. */
+/* Mobile hero: centred copy (badge, headline with its gold second line,
+   subtitle, CTAs), then the session panel below. */
 @media (max-width: 899px) {
   .hero-inner {
     text-align: center;
@@ -1565,28 +1424,6 @@ html.js-anim .reveal.is-visible {
 
   .hero-actions {
     justify-content: center;
-  }
-
-  .hero-bg {
-    background-position: 15% 100%;
-  }
-
-  .flow-visual {
-    padding-top: 96px;
-  }
-
-  .flow-robot {
-    width: 110px;
-  }
-
-  .chip-mail {
-    left: calc(50% - 100px);
-    top: 26px;
-  }
-
-  .chip-chart {
-    right: calc(50% - 100px);
-    top: 14px;
   }
 }
 
