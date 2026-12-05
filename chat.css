@@ -21,12 +21,15 @@
   --aia-shadow: 0 18px 48px rgba(11, 42, 74, 0.28), 0 4px 15px rgba(11, 42, 74, 0.14);
 }
 
-/* Panel: fixed to the viewport with physical offsets per direction, so it
-   can never drift outside the viewport the way the old logical offset did
-   for the chat button (table §10/§15e). AR (RTL): left edge. EN: right. */
+/* Panel: fixed to the viewport with physical offsets, so it can never
+   drift outside the viewport the way the old logical offset did for the
+   chat button (table §10/§15e). It sits on the RIGHT edge in both
+   languages (owner's call, 2026-12-05), above the chat button. */
 .aia-chat-panel {
   position: fixed;
   bottom: 96px;
+  right: 16px;
+  left: auto;
   z-index: 9999;
   width: min(384px, calc(100vw - 32px));
   height: min(620px, calc(100dvh - 130px));
@@ -47,17 +50,6 @@
   transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
 }
 
-html[dir="ltr"] .aia-chat-panel {
-  right: 16px;
-  left: auto;
-}
-
-html[dir="rtl"] .aia-chat-panel {
-  left: 16px;
-  right: auto;
-  transform-origin: bottom left;
-}
-
 .aia-chat-panel.aia-open {
   opacity: 1;
   visibility: visible;
@@ -67,16 +59,10 @@ html[dir="rtl"] .aia-chat-panel {
 @media (max-width: 480px) {
   .aia-chat-panel {
     bottom: 88px;
+    right: 8px;
+    left: auto;
     width: calc(100vw - 16px);
     height: calc(100dvh - 110px);
-  }
-
-  html[dir="ltr"] .aia-chat-panel {
-    right: 8px;
-  }
-
-  html[dir="rtl"] .aia-chat-panel {
-    left: 8px;
   }
 }
 

@@ -1162,11 +1162,13 @@ img.brand-mark {
 /* Fixed to the VIEWPORT with physical offsets (table §10/§15e): the live
    button was cut off on scrolled views because its logical offset resolved
    against a wider container. 56x56 px box, ~45 px bright core, gold dot
-   18 px. Physical left/right per direction: AR (RTL) sits on the left
-   edge, EN (LTR) on the right edge (mockup p5 adaptation rules). */
+   18 px. The button sits on the RIGHT edge in both languages (owner's
+   call, 2026-12-05): the WhatsApp button takes the left edge instead. */
 .chat-fab {
   position: fixed;
   bottom: 24px;
+  right: 22px;
+  left: auto;
   z-index: 60;
   width: 56px;
   height: 56px;
@@ -1179,16 +1181,6 @@ img.brand-mark {
   padding: 0;
   box-shadow: var(--shadow-navy);
   transition: bottom 0.3s var(--ease), transform 0.2s var(--ease);
-}
-
-html[dir="ltr"] .chat-fab {
-  right: 22px;
-  left: auto;
-}
-
-html[dir="rtl"] .chat-fab {
-  left: 22px;
-  right: auto;
 }
 
 .chat-fab:hover {
@@ -1205,9 +1197,41 @@ html[dir="rtl"] .chat-fab {
   stroke-linejoin: round;
 }
 
+/* ===== Floating WhatsApp button ===== */
+/* Same 56x56 circle as the chat button, WhatsApp green, fixed to the
+   bottom-LEFT edge in both languages (owner's call, 2026-12-05). Links
+   straight to the owner's WhatsApp (wa.me/201143696699). */
+.wa-fab {
+  position: fixed;
+  bottom: 24px;
+  left: 22px;
+  right: auto;
+  z-index: 60;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-navy);
+  transition: bottom 0.3s var(--ease), transform 0.2s var(--ease);
+}
+
+.wa-fab:hover {
+  transform: translateY(-2px);
+}
+
+.wa-fab svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+}
+
 .chat-unread-dot {
   position: absolute;
   top: -4px;
+  left: -4px;
   width: 18px;
   height: 18px;
   display: grid;
@@ -1219,16 +1243,6 @@ html[dir="rtl"] .chat-fab {
   font-size: 0.7rem;
   font-weight: 800;
   line-height: 1;
-}
-
-html[dir="ltr"] .chat-unread-dot {
-  left: -4px;
-  right: auto;
-}
-
-html[dir="rtl"] .chat-unread-dot {
-  right: -4px;
-  left: auto;
 }
 
 .chat-nudge {
@@ -1245,15 +1259,11 @@ html[dir="rtl"] .chat-unread-dot {
   box-shadow: var(--shadow-navy);
 }
 
-/* Nudge sits on the viewport-centre side of the button. */
-html[dir="ltr"] .chat-nudge {
+/* Nudge sits on the viewport-centre side of the button: the button is on
+   the right edge in both languages, so the nudge is always to its left. */
+.chat-nudge {
   right: calc(100% + 12px);
   left: auto;
-}
-
-html[dir="rtl"] .chat-nudge {
-  left: calc(100% + 12px);
-  right: auto;
 }
 
 /* ===== Sticky mobile booking bar ===== */
@@ -1445,7 +1455,8 @@ html.js-anim .reveal.is-visible {
     visibility: visible;
   }
 
-  body.has-sticky .chat-fab {
+  body.has-sticky .chat-fab,
+  body.has-sticky .wa-fab {
     bottom: 84px;
   }
 
