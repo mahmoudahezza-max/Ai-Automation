@@ -111,6 +111,7 @@ const STRINGS = {
     destinationMismatch: "التحويل مش موجّه لرقم الدفع بتاعنا.",
     notReceipt: "الصورة دي مش باين إنها إيصال تحويل.",
     dateOld: "تاريخ التحويل مش قريب، لازم يكون تحويل جديد.",
+    lowConfidence: "الذكاء الاصطناعي مش متأكد من الصورة، جرّب سكرين شوت أوضح من تطبيق الدفع نفسه.",
     signinTitle: "سجّل دخولك بجوجل عشان تحجز",
     signinBody: "الحجز مربوط بحساب جوجل بتاعك، عشان بعد الموافقة يتفتح لك الكورس على نفس الحساب.",
     signinFailed: "تعذّر تحميل زر جوجل، جرّب تاني أو كلمنا على واتساب.",
@@ -207,6 +208,7 @@ const STRINGS = {
     destinationMismatch: "The transfer was not sent to our payment number.",
     notReceipt: "This image does not look like a transfer receipt.",
     dateOld: "The transfer date is not recent, it must be a new transfer.",
+    lowConfidence: "The AI could not verify the image confidently, try a clearer screenshot from the payment app itself.",
     signinTitle: "Sign in with Google to book",
     signinBody: "Your booking is tied to your Google account, so after approval the course opens on that same account.",
     signinFailed: "Could not load the Google button, try again or message us on WhatsApp.",
@@ -1256,6 +1258,7 @@ function failDetail(res) {
   if (res.reason === "destination_mismatch") return t("destinationMismatch");
   if (res.reason === "not_receipt") return t("notReceipt");
   if (res.reason === "date_old") return t("dateOld");
+  if (res.reason === "low_confidence") return t("lowConfidence");
   return t("failBody");
 }
 
