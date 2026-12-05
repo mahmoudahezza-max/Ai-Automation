@@ -449,15 +449,21 @@ html.js-anim .site-header.is-scrolled {
 .hero-gradient {
   position: absolute;
   inset: -20%;
-  /* Mockup dark navy gradient (table §1/§3): #071D35 top to #0B3154 bottom.
-     The live bright blue (#0C547F-ish) is replaced. */
-  background: linear-gradient(180deg, #071d35 0%, #0b3154 100%);
-  background-size: 200% 200%;
-  opacity: 0.95;
+  /* Layered hero gradient, CSS only, no images: deep navy #0A1A3C at
+     the bottom lifting to #143A7A toward the top-right, a soft #2E6BFF
+     radial glow behind the headline, and a faint diagonal light sweep.
+     The glow sits on the headline side (right in RTL, left in LTR). */
+  background:
+    linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.045) 50%, transparent 58%),
+    radial-gradient(560px 380px at 76% 30%, rgba(46, 107, 255, 0.12), rgba(46, 107, 255, 0) 70%),
+    linear-gradient(to top right, #0a1a3c 0%, #143a7a 100%);
 }
 
-html.js-anim .hero-gradient {
-  animation: hero-drift 14s ease-in-out infinite alternate;
+html[dir="ltr"] .hero-gradient {
+  background:
+    linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.045) 50%, transparent 58%),
+    radial-gradient(560px 380px at 24% 30%, rgba(46, 107, 255, 0.12), rgba(46, 107, 255, 0) 70%),
+    linear-gradient(to top right, #0a1a3c 0%, #143a7a 100%);
 }
 
 .hero-inner {
@@ -516,21 +522,32 @@ html.js-anim .hero-gradient {
   min-height: 53px;
 }
 
-@keyframes hero-drift {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
+/* Refined product panel (420x230): deep navy gradient, hairline border,
+   one soft shadow. Header: AUTOMATION FLOW + live chip. Three glass
+   nodes joined by a dashed line with a light travelling along it. */
+.flow-card {
+  width: 420px;
+  max-width: 100%;
+  height: 230px;
+  border-radius: 20px;
+  background: linear-gradient(#0b1f45, #123161);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  padding: 20px 22px;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  justify-self: center;
 }
 
-/* Glass effect, hero only */
-.flow-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  color: var(--white);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+html.js-anim .flow-card {
+  animation: flow-float 6s ease-in-out infinite;
+}
+
+@keyframes flow-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
 }
 
 .flow-head {
@@ -538,23 +555,32 @@ html.js-anim .hero-gradient {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.flow-title {
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  color: #9fb3d9;
 }
 
 .flow-live {
-  color: #8fe3ef;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .live-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--aqua);
+  background: #34d399;
 }
 
 html.js-anim .live-dot {
@@ -566,28 +592,51 @@ html.js-anim .live-dot {
   50% { opacity: 0.35; }
 }
 
-.flow-icons {
+.flow-nodes {
   display: flex;
+  align-items: flex-start;
+}
+
+.flow-node {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  margin-top: 20px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+html.js-anim .flow-node {
+  animation: flow-rise 0.6s var(--ease) both;
+}
+
+html.js-anim .flow-node:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+html.js-anim .flow-node:nth-child(5) {
+  animation-delay: 0.2s;
+}
+
+@keyframes flow-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .flow-icon {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.10);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   display: grid;
   place-items: center;
-  color: #bdeff6;
+  color: #8fe3ef;
 }
 
 .flow-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -595,27 +644,77 @@ html.js-anim .live-dot {
   stroke-linejoin: round;
 }
 
+.flow-label {
+  font-size: 11px;
+  color: #b9c8e4;
+  white-space: nowrap;
+}
+
 .flow-link {
+  position: relative;
   flex: 1;
-  max-width: 48px;
-  border-top: 2px dashed rgba(47, 182, 201, 0.7);
+  margin-top: 21px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+}
+
+.flow-light {
+  position: absolute;
+  top: -3px;
+  inset-inline-start: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8fe3ef;
+  box-shadow: 0 0 8px rgba(143, 227, 239, 0.9);
+}
+
+html.js-anim .flow-light {
+  animation: flow-travel 3s linear infinite;
+}
+
+@keyframes flow-travel {
+  0% { inset-inline-start: 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { inset-inline-start: calc(100% - 6px); opacity: 0; }
 }
 
 .flow-text {
-  margin-top: 18px;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.95rem;
+  font-size: 11px;
+  color: #8fa6cc;
 }
 
 /* ===== Trailer + how it works ===== */
+/* One white container overlapping the hero bottom (margin-top -64px),
+   holding the three step cards and the 16:9 trailer in a single row. */
+.section.trailer {
+  position: relative;
+  z-index: 2;
+  margin-top: -64px;
+  padding-top: 0;
+}
+
 .trailer-grid {
   display: grid;
-  gap: 40px;
-  align-items: center;
+  gap: 20px;
+  background: var(--white);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(10, 26, 60, 0.12);
+  padding: 24px;
+}
+
+.trailer-media {
+  display: flex;
+  flex-direction: column;
 }
 
 .trailer-media .eyebrow {
   margin-bottom: 12px;
+}
+
+.how-copy {
+  display: flex;
+  flex-direction: column;
 }
 
 .how-copy h2 {
@@ -624,46 +723,89 @@ html.js-anim .live-dot {
 
 .steps {
   list-style: none;
-  margin: 28px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   display: grid;
-  gap: 16px;
+  gap: 20px;
+  flex: 1;
 }
 
 .steps li {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   padding: 20px;
-  padding-inline-start: 68px;
+  min-height: 150px;
   background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 1px solid #e6ecf7;
+  border-radius: 16px;
   box-shadow: var(--shadow-soft);
 }
 
 .step-num {
-  position: absolute;
-  inset-inline-start: 16px;
-  top: 20px;
-  width: 35px;
-  height: 35px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--ocean);
+  background: #0a1a3c;
   color: var(--white);
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: 13px;
   line-height: 1;
 }
 
+.step-icon {
+  display: grid;
+  place-items: center;
+  color: #e8b23a;
+}
+
+.step-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .steps h3 {
-  font-size: 1.05rem;
+  font-size: 16px;
+  color: #0f172a;
 }
 
 .steps p {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 0.95rem;
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media (min-width: 900px) {
+  .trailer-grid {
+    grid-template-columns: 1fr 46%;
+    align-items: stretch;
+  }
+
+  /* RTL: column 1 is the right side (cards), column 2 the left (trailer).
+     DOM order stays trailer-first so mobile stacks with the player on top. */
+  .how-copy {
+    grid-column: 1;
+  }
+
+  .trailer-media {
+    grid-column: 2;
+  }
+
+  /* Lines the trailer top up with the top of the step cards. */
+  .trailer-media .eyebrow {
+    margin-bottom: 28px;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* ===== Session cards ===== */
@@ -687,7 +829,7 @@ html.js-anim .live-dot {
 
 .session-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgba(11, 42, 74, 0.16);
+  box-shadow: var(--shadow-navy);
 }
 
 .session-top {
@@ -703,8 +845,8 @@ html.js-anim .live-dot {
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: #e3f6fa;
-  color: var(--ocean);
+  background: #eaf1f7;
+  color: var(--navy);
 }
 
 .session-icon svg {
@@ -802,7 +944,7 @@ html.js-anim .live-dot {
   padding: 28px;
   min-height: 121px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--navy), var(--ocean));
+  background: var(--navy);
   color: var(--white);
   display: grid;
   gap: 12px;
@@ -936,6 +1078,46 @@ html.js-anim .live-dot {
   font-size: 0.9rem;
 }
 
+/* Trailer player (16:9, ~46% of the white container, height matched to
+   the steps row): flat #0B1F45 cover, 64px gold play button, duration
+   bottom-left. The real <video> (when it arrives) fills the frame with
+   object-fit cover, plays inline and stays muted until clicked. */
+#trailer-video .video-placeholder {
+  border-radius: 16px;
+  background: #0b1f45;
+}
+
+#trailer-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 16px;
+}
+
+#trailer-video .play-btn {
+  width: 64px;
+  height: 64px;
+  border: none;
+  background: var(--gold);
+  box-shadow: 0 10px 24px rgba(232, 180, 74, 0.35);
+}
+
+#trailer-video .play-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: #0b1f45;
+  margin-inline-start: 3px;
+}
+
+#trailer-video .video-caption {
+  inset-inline: auto 14px;
+  bottom: 12px;
+  display: block;
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
 /* ===== Booking ===== */
 .booking {
   padding-top: 0;
@@ -948,7 +1130,7 @@ html.js-anim .live-dot {
   gap: 24px;
   padding: 28px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--navy), var(--ocean));
+  background: var(--navy);
   color: var(--white);
   box-shadow: var(--shadow-navy);
 }
@@ -1022,12 +1204,12 @@ html.js-anim .live-dot {
   height: 56px;
   border-radius: 50%;
   border: none;
-  background: linear-gradient(135deg, var(--aqua), var(--ocean));
+  background: var(--aqua);
   color: var(--white);
   display: grid;
   place-items: center;
   padding: 0;
-  box-shadow: 0 12px 28px rgba(14, 90, 138, 0.4);
+  box-shadow: var(--shadow-navy);
   transition: bottom 0.3s var(--ease), transform 0.2s var(--ease);
 }
 
@@ -1207,11 +1389,6 @@ html.js-anim .reveal.is-visible {
     grid-template-columns: 1fr 1fr;
     gap: 56px;
   }
-
-  .trailer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-  }
 }
 
 @media (min-width: 960px) {
@@ -1221,10 +1398,8 @@ html.js-anim .reveal.is-visible {
     padding: 80px 0;
   }
 
-  /* Glass card: 500 px wide at 1200 px (table §3), fully visible. */
+  /* Flow panel: fixed 420 px, hugs the far side of its column. */
   .flow-card {
-    width: 100%;
-    max-width: 500px;
     justify-self: end;
   }
 }

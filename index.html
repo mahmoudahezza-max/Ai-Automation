@@ -97,20 +97,29 @@
         <div class="flow-card" aria-label="Automation flow">
           <div class="flow-head">
             <span class="flow-title">AUTOMATION FLOW</span>
-            <span class="flow-live"><span class="live-dot" aria-hidden="true"></span>live</span>
+            <span class="flow-live"><span class="live-dot" aria-hidden="true"></span>يعمل الآن</span>
           </div>
-          <div class="flow-icons">
-            <span class="flow-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            </span>
-            <span class="flow-link" aria-hidden="true"></span>
-            <span class="flow-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 4l1.7 4.6L18 10.3l-4.3 1.7L12 16.6 10.3 12 6 10.3l4.3-1.7z"/></svg>
-            </span>
-            <span class="flow-link" aria-hidden="true"></span>
-            <span class="flow-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </span>
+          <div class="flow-nodes">
+            <div class="flow-node">
+              <span class="flow-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              </span>
+              <span class="flow-label">استلام</span>
+            </div>
+            <span class="flow-link" aria-hidden="true"><span class="flow-light" aria-hidden="true"></span></span>
+            <div class="flow-node">
+              <span class="flow-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 4l1.7 4.6L18 10.3l-4.3 1.7L12 16.6 10.3 12 6 10.3l4.3-1.7z"/></svg>
+              </span>
+              <span class="flow-label">تحليل</span>
+            </div>
+            <span class="flow-link" aria-hidden="true"><span class="flow-light" aria-hidden="true"></span></span>
+            <div class="flow-node">
+              <span class="flow-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+              </span>
+              <span class="flow-label">رد تلقائي</span>
+            </div>
           </div>
           <p class="flow-text">Email in → AI reads → reply sent automatically</p>
         </div>
@@ -124,14 +133,14 @@
           <p class="eyebrow" data-i18n="trailerEyebrow">تريلر تشويقي</p>
           <!-- Slot 1: TRAILER. Public marketing video. When the real file
                arrives it goes to videos/trailer.mp4 and this placeholder
-               swaps for a <video> with the same custom chrome.
-               Duration ١:٢٠ is a CONCEPT placeholder, not the real length. -->
+               swaps for a <video playsinline muted> with the same custom
+               chrome (object-fit cover). Duration ١٢ ثانية, per the owner. -->
           <figure class="video-slot" id="trailer-video" aria-label="تريلر تشويقي">
             <div class="video-placeholder">
               <button class="play-btn" type="button" aria-label="تشغيل التريلر" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
               </button>
-              <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ١:٢٠</span>
+              <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ١٢ ثانية</span>
             </div>
           </figure>
         </div>
@@ -141,16 +150,25 @@
           <ol class="steps">
             <li>
               <span class="step-num" aria-hidden="true">1</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
               <h3 data-i18n="step1Title">احجز مكانك</h3>
               <p data-i18n="step1Desc">من الشات بوت في دقيقتين</p>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">2</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+              </span>
               <h3 data-i18n="step2Title">حوّل وارفع الإيصال</h3>
               <p data-i18n="step2Desc">فودافون كاش أو انستا باي</p>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">3</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+              </span>
               <h3 data-i18n="step3Title">ادخل المكتبة</h3>
               <p data-i18n="step3Desc">فيديوهات الكورس تتفتح لك</p>
             </li>
