@@ -512,7 +512,12 @@ function initStickyBar() {
    shows a Dashboard button; any other visitor (or nobody signed in) never
    sees it. The real gate is server-side: admin.html and the Worker only
    serve bookings to the admin account, so this button is only a shortcut. */
-const ADMIN_EMAIL = "mahmoudahezza@gmail.com";
+/* The admin's Google account: only this email ever sees a Dashboard button
+   in the header. Named SITE_ADMIN_EMAIL (not ADMIN_EMAIL) because chat.js
+   already declares a top-level ADMIN_EMAIL, and two classic scripts share
+   one global scope: a second const with the same name kills the whole
+   second script, which is exactly how the chat widget broke on 2026-12-05. */
+const SITE_ADMIN_EMAIL = "mahmoudahezza@gmail.com";
 const ADMIN_TOKEN_KEY = "ai_automation_google_token";
 
 function isAdminSignedIn() {
@@ -525,7 +530,7 @@ function isAdminSignedIn() {
     const payload = JSON.parse(atob(b64));
     return (
       payload &&
-      payload.email === ADMIN_EMAIL &&
+      payload.email === SITE_ADMIN_EMAIL &&
       (!payload.exp || payload.exp * 1000 > Date.now())
     );
   } catch (e) {
