@@ -1055,6 +1055,10 @@ img.brand-mark {
   box-shadow: 0 10px 24px rgba(232, 180, 74, 0.35);
 }
 
+#intro-video .video-caption {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.65);
+}
+
 #trailer-video .play-btn svg {
   width: 26px;
   height: 26px;
