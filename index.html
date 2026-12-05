@@ -105,17 +105,17 @@
         </div>
         <div class="trailer-body">
           <div class="trailer-media reveal">
-            <!-- Slot 1: TRAILER. Public marketing video. When the real file
-                 arrives it goes to videos/trailer.mp4 and this placeholder
-                 swaps for a <video playsinline muted> with the same custom
-                 chrome (object-fit cover). Duration ١٢ ثانية, per the owner. -->
+            <!-- Slot 1: TRAILER. Public marketing video. Real file is
+                 videos/trailer.mp4 (58s). The <video> fills the frame with
+                 object-fit cover, plays inline, stays muted until clicked. -->
             <figure class="video-slot" id="trailer-video" aria-label="تريلر تشويقي">
               <div class="video-placeholder">
+                <video id="trailerPlayer" src="videos/trailer.mp4" poster="videos/trailer-poster.jpg" playsinline muted preload="metadata"></video>
                 <span class="trailer-chip" data-i18n="trailerChip">تريلر الكورس</span>
-                <button class="play-btn" type="button" aria-label="تشغيل التريلر" disabled>
+                <button class="play-btn" type="button" id="trailerPlayBtn" aria-label="تشغيل التريلر">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                 </button>
-                <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ١٢ ثانية</span>
+                <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ٥٨ ثانية</span>
               </div>
             </figure>
           </div>

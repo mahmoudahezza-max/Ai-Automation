@@ -15,9 +15,37 @@ document.documentElement.classList.add('js-anim');
    the buyer area). Until the real files arrive, each card stays a clean
    placeholder with its play button disabled, never a broken player.
    When a file arrives, swap that card's placeholder for a <video> with
-   the same custom chrome as the buyer player. The durations in the
-   captions (trailer 1:20, intro 2:40) are CONCEPT placeholders from the
-   design concept, not the real lengths. */
+   the same custom chrome as the buyer player. The trailer caption now
+   shows its real length (58s). The intro caption (2:40) is still a
+   CONCEPT placeholder from the design concept, not the real length. */
+
+/* ---------- Trailer player ---------- */
+/* Muted until clicked, then plays with sound. The button shows a pause
+   icon while playing and fades out until hover. */
+const trailerVideo = document.getElementById("trailerPlayer");
+const trailerPlayBtn = document.getElementById("trailerPlayBtn");
+if (trailerVideo && trailerPlayBtn) {
+  const TRAILER_PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const TRAILER_PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  const setTrailerBtn = (playing) => {
+    trailerPlayBtn.innerHTML = playing ? TRAILER_PAUSE_SVG : TRAILER_PLAY_SVG;
+    trailerPlayBtn.classList.toggle("is-playing", playing);
+    trailerPlayBtn.setAttribute("aria-label", playing ? "إيقاف التريلر" : "تشغيل التريلر");
+  };
+  const toggleTrailer = () => {
+    if (trailerVideo.paused) {
+      trailerVideo.muted = false;
+      trailerVideo.play();
+    } else {
+      trailerVideo.pause();
+    }
+  };
+  trailerPlayBtn.addEventListener("click", toggleTrailer);
+  trailerVideo.addEventListener("click", toggleTrailer);
+  trailerVideo.addEventListener("play", () => setTrailerBtn(true));
+  trailerVideo.addEventListener("pause", () => setTrailerBtn(false));
+  trailerVideo.addEventListener("ended", () => setTrailerBtn(false));
+}
 
 /* ---------- Course content (edit here) ---------- */
 const SESSIONS = [
@@ -208,7 +236,7 @@ const I18N = {
     why1: "تطبيق عملي في كل جلسة · مش نظريات",
     why2: "نعلّمك الطريقة · مش بس أكواد جاهزة",
     why3: "ضمان استرداد ١٠٠٪ · لو مااستفدتش",
-    trailerCaption: "اسمع قبل ما تتصفح · ١٢ ثانية",
+    trailerCaption: "اسمع قبل ما تتصفح · ٥٨ ثانية",
     introCaption: "فيديو تعريفي · ٢:٤٠",
     introWith: "مع م. محمود حزه",
     bookingTitle: "جاهز تبدأ؟ المقاعد محدودة",
@@ -285,7 +313,7 @@ const I18N = {
     why1: "Hands-on practice in every session · not theory",
     why2: "We teach the method · not just ready-made code",
     why3: "100% refund guarantee · if you don't benefit",
-    trailerCaption: "Listen before you browse · 12 seconds",
+    trailerCaption: "Listen before you browse · 58 seconds",
     introCaption: "Intro video · 2:40",
     introWith: "with Eng. Mahmoud Hezza",
     bookingTitle: "Ready to start? Seats are limited",

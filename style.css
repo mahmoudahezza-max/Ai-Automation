@@ -1078,6 +1078,17 @@ img.brand-mark {
   margin-inline-start: 3px;
 }
 
+#trailer-video .play-btn.is-playing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+#trailer-video .video-placeholder:hover .play-btn.is-playing {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 #trailer-video .video-caption {
   inset-inline: 14px auto;
   bottom: 12px;
