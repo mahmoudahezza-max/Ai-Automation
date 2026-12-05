@@ -8,13 +8,17 @@
 // Config comes from env vars in wrangler.toml [vars], never hardcoded here.
 // Prices are USD in env vars only, converted to EGP inside this Worker.
 // The client NEVER sees USD values, the tier rule, or the tier table.
-// The booking chat does NOT require Google sign-in. Only the admin
-// endpoints and /my-access require a Google ID token, and the admin
-// endpoints additionally require the ADMIN_EMAIL account.
+// The booking chat requires Google sign-in BEFORE booking, so every
+// booking is tied to a verified Google account. /upload verifies the
+// Google ID token and stores the verified Google identity with the
+// booking; the admin endpoints additionally require the ADMIN_EMAIL
+// account, and /my-access and /play require any signed-in Google
+// account with a grant.
 //
 // Public endpoints (no auth):
 //   - GET  /config?country=<code or name>&plan=<full|single>
 //                                               -> EGP prices for that country tier, payment details, configured flag
+// Booking endpoint (Google ID token required):
 //   - POST /upload { name, email, phone, country, plan, imageBase64, mimeType, sessionId }
 //                                               -> AI receipt check, { ok, orderRef } or { ok:false, reason, attemptsLeft }
 // Admin endpoints (Google token + ADMIN_EMAIL only):
@@ -404,6 +408,12 @@ function bookingPublicView(b, includeScreenshot) {
     orderRef: b.orderRef,
     name: b.name,
     email: b.email,
+    google: {
+      sub: b.googleSub || null,
+      email: b.googleEmail || b.email || null,
+      name: b.googleName || null,
+      verified: !!b.googleSub,
+    },
     phone: b.phone,
     country: b.country || null,
     plan: b.plan,
@@ -602,13 +612,21 @@ export default {
       });
     }
 
-    // POST /upload (public, no Google sign-in)
+    // POST /upload (Google ID token required)
     if (url.pathname === "/upload" && request.method === "POST") {
       let body;
       try {
         body = await request.json();
       } catch {
         return json({ ok: false, reason: "bad_json" }, 400);
+      }
+
+      // Booking requires a verified Google account. The token is checked
+      // BEFORE any rate-limit counter or AI call, so a rejected request
+      // costs the visitor no upload attempt.
+      const profile = await authProfile(request);
+      if (!profile || !profile.email) {
+        return json({ ok: false, reason: "unauthorized" }, 401);
       }
 
       const name = String(body.name || "").trim();
@@ -678,7 +696,7 @@ export default {
         verdict = parseModelJson(rawText);
       } catch (e) {
         console.error("AI vision error:", e && e.message ? e.message : String(e));
-        await audit(env, "upload_ai_error", "session:" + sessionId, null, { plan }, "AI check failed");
+        await audit(env, "upload_ai_error", "session:" + sessionId, null, { plan, googleEmail: profile.email }, "AI check failed");
         return json({ ok: false, reason: "ai_error", attemptsLeft: attemptsLeftAfter }, 502);
       }
       if (!verdict) {
@@ -716,7 +734,14 @@ export default {
       const booking = {
         orderRef,
         name,
-        email,
+        // The booking email is the VERIFIED Google email, never the typed
+        // text: /grant keys access by this email, and /my-access looks it
+        // up by the signed-in Google account, so the two must match.
+        email: profile.email,
+        submittedEmail: email,
+        googleSub: profile.sub,
+        googleEmail: profile.email,
+        googleName: profile.name || "",
         phone,
         country: countryRaw,
         countryCode,
@@ -748,7 +773,7 @@ export default {
         passed ? "upload_verified" : "upload_failed_check",
         "session:" + sessionId,
         orderRef,
-        { plan, confidence, failReason, amountSeen: seenAmount, dateSeen: verdict.date_seen || null },
+        { plan, confidence, failReason, amountSeen: seenAmount, dateSeen: verdict.date_seen || null, googleEmail: profile.email },
         passed ? "receipt verified, confidence " + confidence : "receipt check failed: " + failReason
       );
 
@@ -868,6 +893,7 @@ export default {
         JSON.stringify({
           orderRef,
           email: booking.email,
+          googleSub: booking.googleSub || null,
           plan: booking.plan,
           sessionsAllowed: booking.sessionsAllowed,
           grantedAt: booking.grantedAt,
