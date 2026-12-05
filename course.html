@@ -248,6 +248,10 @@
             </div>
             <div class="player-bottom-row">
               <div class="player-cluster">
+                <button type="button" id="skipBackBtn" data-i18n-aria="skipBackLabel" aria-label="رجوع ١٠ ثواني">−10s</button>
+                <span class="sep" aria-hidden="true">·</span>
+                <button type="button" id="skipFwdBtn" data-i18n-aria="skipFwdLabel" aria-label="تقديم ١٠ ثواني">+10s</button>
+                <span class="sep" aria-hidden="true">·</span>
                 <button type="button" id="speedBtn" data-i18n-aria="speedLabel" aria-label="السرعة">1x</button>
                 <span class="sep" aria-hidden="true">·</span>
                 <span class="hd-label">HD</span>
@@ -365,7 +369,7 @@
       blankText: "تم إيقاف الفيديو مؤقتا لحماية المحتوى.",
       resumeBtn: "استئناف المشاهدة",
       playLabel: "تشغيل", pauseLabel: "إيقاف مؤقت",
-      speedLabel: "السرعة", fullscreenLabel: "ملء الشاشة", progressLabel: "شريط التقدم",
+      speedLabel: "السرعة", fullscreenLabel: "ملء الشاشة", progressLabel: "شريط التقدم", skipBackLabel: "رجوع ١٠ ثواني", skipFwdLabel: "تقديم ١٠ ثواني",
       watchedToast: "تمام، اتسجلت إنك خلصت الجلسة دي.",
       unwatchedToast: "اتشالت علامة المشاهدة."
     },
@@ -403,7 +407,7 @@
       blankText: "The video was paused temporarily to protect the content.",
       resumeBtn: "Resume watching",
       playLabel: "Play", pauseLabel: "Pause",
-      speedLabel: "Speed", fullscreenLabel: "Fullscreen", progressLabel: "Progress bar",
+      speedLabel: "Speed", fullscreenLabel: "Fullscreen", progressLabel: "Progress bar", skipBackLabel: "Back 10 seconds", skipFwdLabel: "Forward 10 seconds",
       watchedToast: "Done, marked as finished.",
       unwatchedToast: "Watched mark removed."
     }
@@ -668,10 +672,11 @@
 
   /* ---------- Custom player chrome (PDF page 8) ----------
      No browser default controls. The big round button toggles
-     play/pause, the gold bar seeks, the cluster holds speed, HD,
-     and fullscreen. Time reads "current / total" in m:ss. The
-     progress fill grows from the inline-start side, so in AR it
-     grows from the right and in EN from the left. */
+     play/pause, the gold bar seeks, the cluster holds −10s / +10s
+     skip buttons, speed, HD, and fullscreen. Time reads
+     "current / total" in m:ss. The progress fill grows from the
+     inline-start side, so in AR it grows from the right and in EN
+     from the left. */
   function formatTime(sec){
     if(!isFinite(sec) || sec < 0) sec = 0;
     var m = Math.floor(sec / 60);
@@ -723,6 +728,12 @@
     }else if(card.requestFullscreen){
       card.requestFullscreen();
     }
+  }
+  function skipBy(sec){
+    var video = $("courseVideo");
+    if(!video || !video.duration || !isFinite(video.duration)) return;
+    video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + sec));
+    updateProgress();
   }
   function seekFromEvent(e){
     var video = $("courseVideo");
@@ -915,6 +926,8 @@
     }
   });
   $("speedBtn").addEventListener("click", cycleSpeed);
+  $("skipBackBtn").addEventListener("click", function(e){ e.stopPropagation(); skipBy(-10); });
+  $("skipFwdBtn").addEventListener("click", function(e){ e.stopPropagation(); skipBy(10); });
   $("fsBtn").addEventListener("click", toggleFullscreen);
 
   /* ---------- Language + Google ---------- */

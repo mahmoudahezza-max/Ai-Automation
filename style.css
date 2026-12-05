@@ -1038,7 +1038,8 @@ img.brand-mark {
   z-index: 1;
 }
 
-#trailer-video video {
+#trailer-video video,
+#intro-video video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1061,15 +1062,54 @@ img.brand-mark {
   margin-inline-start: 3px;
 }
 
-#trailer-video .play-btn.is-playing {
+.video-slot .play-btn.is-playing {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s var(--ease);
 }
 
-#trailer-video .video-placeholder:hover .play-btn.is-playing {
+.video-slot .video-placeholder:hover .play-btn.is-playing {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* ±10s skip buttons, shared by both landing videos. Always visible,
+   centred vertically on the inline-start (rewind) and inline-end
+   (forward) edges, so they work while the video plays too. */
+.video-slot .skip-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(11, 31, 69, 0.6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  padding: 0;
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.video-slot .skip-btn:hover {
+  background: rgba(11, 31, 69, 0.85);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.video-slot .skip-btn svg {
+  width: 30px;
+  height: 30px;
+}
+
+.video-slot .skip-back {
+  inset-inline-start: 14px;
+}
+
+.video-slot .skip-fwd {
+  inset-inline-end: 14px;
 }
 
 #trailer-video .video-caption {
@@ -1389,8 +1429,9 @@ html.js-anim .reveal.is-visible {
     gap: 24px;
   }
 
+  /* The intro video is full-width below the text, like the trailer
+     card: a single column, so the video spans the whole container. */
   .why-grid {
-    grid-template-columns: 1fr 1fr;
     gap: 56px;
   }
 }
