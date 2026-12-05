@@ -789,13 +789,18 @@ html.js-anim .flow-light {
   }
 
   /* RTL: column 1 is the right side (cards), column 2 the left (trailer).
-     DOM order stays trailer-first so mobile stacks with the player on top. */
+     DOM order stays trailer-first so mobile stacks with the player on top.
+     Both items get an explicit row too: with column-only placement the
+     auto-placement cursor advances past row 1 after the first item and
+     drops the second item onto row 2, leaving a staggered layout. */
   .how-copy {
     grid-column: 1;
+    grid-row: 1;
   }
 
   .trailer-media {
     grid-column: 2;
+    grid-row: 1;
   }
 
   /* Lines the trailer top up with the top of the step cards. */
