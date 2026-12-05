@@ -18,6 +18,10 @@ const PHONE_MIN_DIGITS = 8;
 const PHONE_MAX_DIGITS = 15;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GOOGLE_CLIENT_ID = "479303717530-jsmngnpu2hd7jhsc8rbnarpugtnm1agr.apps.googleusercontent.com";
+/* The admin's Google account: only this email ever sees a dashboard button,
+   in the chat and on the landing page. The real gate is server-side (the
+   Worker only serves bookings to this account); this is just the UI. */
+const ADMIN_EMAIL = "mahmoudahezza@gmail.com";
 const TOKEN_KEY = "ai_automation_google_token";
 const GSI_SCRIPT_URL = "https://accounts.google.com/gsi/client";
 
@@ -113,6 +117,7 @@ const STRINGS = {
     retrySignin: "إعادة المحاولة",
     signedInAs: "مسجّل دخولك بحساب جوجل",
     signOut: "تسجيل الخروج",
+    adminDashboard: "لوحة التحكم",
     signedOut: "تم تسجيل الخروج.",
     signinNeeded: "انتهت جلسة جوجل، سجّل دخولك تاني عشان نكمّل الحجز.",
     prefilledDetails: "هستخدم الاسم والإيميل بتوع حساب جوجل بتاعك في الحجز:",
@@ -208,6 +213,7 @@ const STRINGS = {
     retrySignin: "Try again",
     signedInAs: "Signed in with Google",
     signOut: "Sign out",
+    adminDashboard: "Dashboard",
     signedOut: "Signed out.",
     signinNeeded: "Your Google session expired, sign in again to continue the booking.",
     prefilledDetails: "I will use the name and email from your Google account for this booking:",
@@ -341,6 +347,9 @@ function setGoogleIdentity(idToken) {
   } catch (e) {
     /* storage unavailable: the token still works for this visit */
   }
+  /* Let the landing page know the auth state changed, so it can show or
+     hide the admin dashboard button without a reload. */
+  window.dispatchEvent(new Event("aia-auth-changed"));
   return true;
 }
 
@@ -360,6 +369,7 @@ function clearGoogleIdentity() {
   } catch (e) {
     /* ignore */
   }
+  window.dispatchEvent(new Event("aia-auth-changed"));
   try {
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.disableAutoSelect();
@@ -404,6 +414,17 @@ function showSignedInCard() {
   mail.appendChild(el("span", null, t("emailLabel")));
   mail.appendChild(el("span", null, state.googleEmail));
   card.appendChild(mail);
+  /* Admin only: a dashboard button inside the chat, shown only when the
+     signed-in Google account is the admin account. */
+  if (state.googleEmail === ADMIN_EMAIL) {
+    const dash = el("a", "aia-ocean-btn", t("adminDashboard"));
+    dash.href = "admin.html";
+    dash.target = "_blank";
+    dash.rel = "noopener";
+    dash.style.textAlign = "center";
+    dash.style.textDecoration = "none";
+    card.appendChild(dash);
+  }
   const out = el("button", "aia-ocean-btn", t("signOut"));
   out.type = "button";
   out.addEventListener("click", function () {

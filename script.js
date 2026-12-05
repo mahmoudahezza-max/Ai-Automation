@@ -160,6 +160,7 @@ const I18N = {
     navBonuses: "المزايا",
     ctaBookShort: "احجز مكانك",
     ctaBook: "احجز مكانك",
+    adminDashboard: "لوحة التحكم",
     ctaTrailer: "▶ شاهد التريلر",
     heroBadge: "الدفعة الأولى · ٨ جلسات عملية",
     heroTitleA: "خلّي الذكاء الاصطناعي",
@@ -215,6 +216,7 @@ const I18N = {
     navBonuses: "Bonuses",
     ctaBookShort: "Book your seat",
     ctaBook: "Book your seat",
+    adminDashboard: "Dashboard",
     ctaTrailer: "▶ Watch the trailer",
     heroBadge: "First cohort · 8 hands-on sessions",
     heroTitleA: "Make AI work",
@@ -504,9 +506,49 @@ function initStickyBar() {
   onScroll();
 }
 
+/* ---------- Admin dashboard button (admin Google account only) ----------
+   The landing page shares the chat's stored Google token (same localStorage
+   key). If it belongs to the admin account and is not expired, the header
+   shows a Dashboard button; any other visitor (or nobody signed in) never
+   sees it. The real gate is server-side: admin.html and the Worker only
+   serve bookings to the admin account, so this button is only a shortcut. */
+const ADMIN_EMAIL = "mahmoudahezza@gmail.com";
+const ADMIN_TOKEN_KEY = "ai_automation_google_token";
+
+function isAdminSignedIn() {
+  try {
+    const tok = localStorage.getItem(ADMIN_TOKEN_KEY) || "";
+    const parts = tok.split(".");
+    if (parts.length !== 3) return false;
+    let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const payload = JSON.parse(atob(b64));
+    return (
+      payload &&
+      payload.email === ADMIN_EMAIL &&
+      (!payload.exp || payload.exp * 1000 > Date.now())
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+function updateAdminButton() {
+  const btn = document.getElementById("admin-dash-btn");
+  if (!btn) return;
+  /* Inline display beats the stylesheet, so "none" always hides it and ""
+     lets the normal header-button rules apply. */
+  btn.style.display = isAdminSignedIn() ? "" : "none";
+}
+
 /* ---------- Wire up ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(currentLang);
+  updateAdminButton();
+  /* The chat widget dispatches this after sign-in / sign-out, so the
+     header button appears or disappears without a reload. */
+  window.addEventListener("aia-auth-changed", updateAdminButton);
+  window.addEventListener("storage", updateAdminButton);
 
   document.getElementById("lang-toggle").addEventListener("click", () => {
     applyLanguage(currentLang === "ar" ? "en" : "ar");
