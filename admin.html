@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة تحكم AI Automation</title>
+<title>لوحة تحكم أتمتك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,6 +38,7 @@
   .sidebar{ width:200px; flex-shrink:0; background:var(--navy); color:#fff; display:flex; flex-direction:column; padding:20px 14px; position:sticky; top:0; height:100vh; }
   .side-brand{ display:flex; align-items:center; gap:10px; padding:6px 10px 18px; border-bottom:1px solid rgba(255,255,255,.12); }
   .side-brand .mark{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, var(--ocean), var(--aqua)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; }
+  .side-brand img.mark{ background:none; object-fit:cover; }
   .side-brand b{ font-size:17px; }
   .side-nav{ display:flex; flex-direction:column; gap:4px; margin-top:16px; }
   .side-nav button{ display:flex; align-items:center; gap:10px; background:none; border:none; color:#CFDAE8; font-size:15px; font-weight:600; text-align:start; padding:11px 12px; border-radius:12px; }
@@ -177,7 +178,7 @@
 <div class="auth-wrap" id="authWrap">
   <div class="auth-card">
     <span class="brand-mark" aria-hidden="true">~</span>
-    <h1 data-i18n="authTitle">لوحة تحكم AI Automation</h1>
+    <h1 data-i18n="authTitle">لوحة تحكم أتمتك</h1>
     <p data-i18n="authSub">سجّل دخولك بحساب جوجل الخاص بالأدمن عشان تشوف الحجوزات والموافقات.</p>
     <div id="googleBtn"></div>
     <p id="authMsg" class="err"></p>
@@ -189,8 +190,8 @@
 <div class="shell" id="shell">
   <aside class="sidebar">
     <div class="side-brand">
-      <span class="mark" aria-hidden="true">~</span>
-      <b>AI Automation</b>
+      <img class="mark" src="assets/icon.png" alt="" aria-hidden="true" />
+      <b>أتمتك</b>
     </div>
     <nav class="side-nav" id="sideNav" aria-label="Admin">
       <button type="button" data-tab="overview" class="active">
@@ -223,7 +224,7 @@
 
   <main class="main">
     <div class="topbar">
-      <h1 data-i18n="pageTitle">لوحة تحكم AI Automation</h1>
+      <h1 data-i18n="pageTitle">لوحة تحكم أتمتك</h1>
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" data-lang-option="ar">عربي</button>
         <button type="button" data-lang-option="en">EN</button>
@@ -403,12 +404,12 @@
   /* ---------- Copy ---------- */
   var I18N = {
     ar: {
-      authTitle: "لوحة تحكم AI Automation",
+      authTitle: "لوحة تحكم أتمتك",
       authSub: "سجّل دخولك بحساب جوجل الخاص بالأدمن عشان تشوف الحجوزات والموافقات.",
       authNote: "الدخول مسموح لحساب الأدمن بس. باقي الحسابات هتشوف رسالة \"مش مسموح\".",
       navOverview: "نظرة عامة", navBookings: "الحجوزات", navVideos: "فيديوهات الكورس",
       navMessages: "الرسائل", navAccess: "الوصول", ownerRole: "م. محمود حزه", signOut: "خروج",
-      pageTitle: "لوحة تحكم AI Automation",
+      pageTitle: "لوحة تحكم أتمتك",
       statTotal: "إجمالي الحجوزات", statRevenue: "الإيراد", statPending: "في انتظار المراجعة",
       statAi: "تحقق تلقائي بالذكاء الاصطناعي",
       recentTitle: "أحدث الحجوزات",
@@ -472,12 +473,12 @@
       googleVerified: "حساب جوجل موثّق", googleAccount: "حساب جوجل"
     },
     en: {
-      authTitle: "AI Automation Admin",
+      authTitle: "Atmatek Admin",
       authSub: "Sign in with the admin Google account to see bookings and approvals.",
       authNote: "Only the admin account can enter. Other accounts will see a \"not allowed\" message.",
       navOverview: "Overview", navBookings: "Bookings", navVideos: "Course videos",
       navMessages: "Messages", navAccess: "Access", ownerRole: "Eng. Mahmoud Hezza", signOut: "Sign out",
-      pageTitle: "AI Automation Admin",
+      pageTitle: "Atmatek Admin",
       statTotal: "Total bookings", statRevenue: "Revenue", statPending: "Pending review",
       statAi: "AI auto-verified",
       recentTitle: "Latest bookings",

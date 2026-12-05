@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AI Automation, landing page styles
+   Atmatek, landing page styles
    Palette and type come from the design concept (v1).
    Tokens: Deep Navy #0B2A4A, Ocean #0E5A8A, Aqua #2FB6C9,
    Gold CTA #E8B44A (gold only on primary CTAs), White #FFFFFF.
@@ -294,6 +294,13 @@ html.js-anim .site-header.is-scrolled {
 .brand-mark svg {
   width: 34px;
   height: 34px;
+}
+
+/* The Atmatek icon is a raster image (gold tile, transparent corners),
+   used directly as the brand mark. */
+img.brand-mark {
+  object-fit: cover;
+  display: block;
 }
 
 /* Mobile menu button: the mockup's 2x2 grid icon (p5), not a hamburger.

@@ -1,6 +1,6 @@
 "use strict";
 
-/* AI Automation booking chat widget.
+/* Atmatek booking chat widget.
    The widget builds its own panel DOM on load and talks to the Worker
    below for prices, payment details and receipt verification.
    Prices and payment numbers come ONLY from GET /config, never from this file.
@@ -33,7 +33,7 @@ const STRINGS = {
     send: "إرسال",
     placeholder: "اكتب رسالتك",
     greeting:
-      "أهلاً بيك في كورس AI Automation، أنا مساعد الحجز، هساعدك تحجز مكانك في دقيقتين.",
+      "أهلاً بيك في كورس أتمتك، أنا مساعد الحجز، هساعدك تحجز مكانك في دقيقتين.",
     askWhat: "تحب تعمل إيه؟",
     book: "احجز مكانك",
     curriculum: "المنهج",
@@ -129,7 +129,7 @@ const STRINGS = {
     send: "Send",
     placeholder: "Type your message",
     greeting:
-      "Welcome to the AI Automation course, I am the booking assistant, and I will help you book your seat in two minutes.",
+      "Welcome to the Atmatek course, I am the booking assistant, and I will help you book your seat in two minutes.",
     askWhat: "What would you like to do?",
     book: "Book your seat",
     curriculum: "Curriculum",

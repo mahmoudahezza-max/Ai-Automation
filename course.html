@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>كورسي | AI Automation</title>
+<title>كورسي | أتمتك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,6 +27,7 @@
   .header-inner{ max-width:1100px; margin:0 auto; padding:0 20px; height:100%; display:flex; align-items:center; gap:18px; }
   .brand{ display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:18px; }
   .brand-mark{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, var(--ocean), var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  img.brand-mark{ background:none; object-fit:cover; }
   .site-nav{ display:flex; gap:4px; margin-inline-start:8px; }
   .site-nav a{ color:#CFDAE8; text-decoration:none; font-weight:600; font-size:15px; padding:8px 12px; border-radius:10px; }
   .site-nav a:hover, .site-nav a.active{ color:#fff; background:rgba(255,255,255,.12); }
@@ -154,9 +155,9 @@
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="#" aria-label="AI Automation">
-      <span class="brand-mark" aria-hidden="true">~</span>
-      <span>AI Automation</span>
+    <a class="brand" href="#" aria-label="أتمتك">
+      <img class="brand-mark" src="assets/icon.png" alt="" aria-hidden="true" />
+      <span>أتمتك</span>
     </a>
     <nav class="site-nav" aria-label="Main">
       <a href="#" class="active" data-i18n="navCourse">كورسي</a>
@@ -178,7 +179,7 @@
 <main>
   <!-- ===== Sign-in gate ===== -->
   <div class="card gate" id="authGate">
-    <span class="brand-mark" aria-hidden="true">~</span>
+    <img class="brand-mark" src="assets/icon.png" alt="" aria-hidden="true" />
     <h1 data-i18n="gateTitle">كورسي</h1>
     <p class="muted" data-i18n="gateSub">سجّل دخولك بحساب جوجل اللي حجزت بيه عشان تشوف فيديوهات الكورس.</p>
     <div id="googleBtn"></div>
@@ -187,7 +188,7 @@
 
   <!-- ===== No access yet ===== -->
   <div class="card gate" id="noAccess" style="display:none">
-    <span class="brand-mark" aria-hidden="true">~</span>
+    <img class="brand-mark" src="assets/icon.png" alt="" aria-hidden="true" />
     <h1 data-i18n="noAccessTitle">لسه الوصول مفتوحش</h1>
     <p class="muted" data-i18n="noAccessSub">لسه مفيش وصول مفتوح لحسابك، بعد الموافقة على حجزك هتظهر هنا الفيديوهات.</p>
     <a class="btn btn-gold" href="https://wa.me/201143696699" target="_blank" rel="noopener" data-i18n="contactWhats">تواصل واتساب</a>
@@ -298,7 +299,7 @@
   </div>
 
   <footer style="text-align:center; padding:8px 0 0; color:var(--muted); font-size:13px;">
-    <span data-i18n="footerLine">AI Automation · م. محمود حزه</span>
+    <span data-i18n="footerLine">أتمتك · م. محمود حزه</span>
   </footer>
 </main>
 
@@ -332,7 +333,7 @@
   var I18N = {
     ar: {
       navCourse: "كورسي", navSupport: "الدعم",
-      footerLine: "AI Automation · م. محمود حزه",
+      footerLine: "أتمتك · م. محمود حزه",
       gateTitle: "كورسي", gateSub: "سجّل دخولك بحساب جوجل اللي حجزت بيه عشان تشوف فيديوهات الكورس.",
       noAccessTitle: "لسه الوصول مفتوحش",
       noAccessSub: "لسه مفيش وصول مفتوح لحسابك، بعد الموافقة على حجزك هتظهر هنا الفيديوهات.",
@@ -370,7 +371,7 @@
     },
     en: {
       navCourse: "My course", navSupport: "Support",
-      footerLine: "AI Automation · Eng. Mahmoud Hezza",
+      footerLine: "Atmatek · Eng. Mahmoud Hezza",
       gateTitle: "My course", gateSub: "Sign in with the Google account you booked with to watch the course videos.",
       noAccessTitle: "Access is not open yet",
       noAccessSub: "There is no access open for your account yet. After your booking is approved, the videos will appear here.",

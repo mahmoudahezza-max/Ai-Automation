@@ -1,6 +1,6 @@
 document.documentElement.classList.add('js-anim');
 /* ==========================================================================
-   AI Automation, landing page behavior
+   Atmatek, landing page behavior
    Copy lives in the I18N dictionary (ar / en).
    Course content lives in SESSIONS. Edit that array to change the outline.
    Language choice and sound preference persist in localStorage.
@@ -158,6 +158,7 @@ const I18N = {
     navCurriculum: "المنهج",
     navWhy: "لماذا الكورس",
     navBonuses: "المزايا",
+    brandName: "أتمتك",
     ctaBookShort: "احجز مكانك",
     ctaBook: "احجز مكانك",
     adminDashboard: "لوحة التحكم",
@@ -186,7 +187,7 @@ const I18N = {
     session8: "المستوى المتقدم ومليار توكن",
     trailerSub: "٣ خطوات بسيطة وتكون معانا في الدفعة الجديدة",
     trailerChip: "تريلر الكورس",
-    trailerTitle: "إزاي الكورس بيشتغل؟",
+    trailerTitle: "خطوات حجز الكورس",
     step1Title: "احجز مكانك",
     step1Desc: "من الشات بوت في دقيقتين",
     step2Title: "حوّل وارفع الإيصال",
@@ -212,6 +213,7 @@ const I18N = {
     introWith: "مع م. محمود حزه",
     bookingTitle: "جاهز تبدأ؟ المقاعد محدودة",
     bookingSub: "احجز من الشات بوت وهيوصلك كل التفاصيل هناك",
+    footerBrand: "أتمتك",
     footerName: "م. محمود حزه",
     footerWhatsApp: "واتساب",
     footerContact: "تواصل معنا",
@@ -233,6 +235,7 @@ const I18N = {
     navCurriculum: "Curriculum",
     navWhy: "Why this course",
     navBonuses: "Bonuses",
+    brandName: "Atmatek",
     ctaBookShort: "Book your seat",
     ctaBook: "Book your seat",
     adminDashboard: "Dashboard",
@@ -261,7 +264,7 @@ const I18N = {
     session8: "Advanced level & a billion tokens",
     trailerSub: "3 simple steps and you're with us in the new batch",
     trailerChip: "Course trailer",
-    trailerTitle: "How does the course work?",
+    trailerTitle: "Course booking steps",
     step1Title: "Book your seat",
     step1Desc: "From the booking chat in two minutes",
     step2Title: "Pay and upload the receipt",
@@ -287,6 +290,7 @@ const I18N = {
     introWith: "with Eng. Mahmoud Hezza",
     bookingTitle: "Ready to start? Seats are limited",
     bookingSub: "Book through the chat and all the details will reach you there",
+    footerBrand: "Atmatek",
     footerName: "Eng. Mahmoud Hezza",
     footerWhatsApp: "WhatsApp",
     footerContact: "Contact",

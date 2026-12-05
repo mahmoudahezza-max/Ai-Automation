@@ -1,6 +1,6 @@
-# AI Automation Course Website
+# Atmatek Course Website
 
-A bilingual (Arabic / English) marketing and booking website for the **AI Automation** course, by Eng. Mahmoud Hezza (م. محمود حزه), with a booking chatbot, an owner admin dashboard, and a buyer area where approved students watch the recorded course videos.
+A bilingual (Arabic / English) marketing and booking website for the **Atmatek** course, by Eng. Mahmoud Hezza (م. محمود حزه), with a booking chatbot, an owner admin dashboard, and a buyer area where approved students watch the recorded course videos.
 
 The site is built around one idea: the AI agent is not available in the Arab region, but there is a specific way to use it in our countries, and this course teaches that way.
 
@@ -142,7 +142,7 @@ The Worker must be live at `https://ai-automation-chat.shipopt-calc.workers.dev`
 gh repo create Ai-Automation --public
 git init
 git add .
-git commit -m "AI Automation course site: landing, booking chatbot, admin, buyer area"
+git commit -m "Atmatek course site: landing, booking chatbot, admin, buyer area"
 git branch -M main
 git remote add origin https://github.com/mahmoudahezza-max/Ai-Automation.git
 git push -u origin main
