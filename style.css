@@ -234,15 +234,33 @@ button {
 }
 
 /* ===== Header ===== */
+/* One header style everywhere, 72 px tall. Default (no-JS) is solid token
+   navy so text stays readable over light sections. With JS, the header is
+   transparent over the dark-navy hero gradient (mockup p2: no band, no
+   divider) and turns solid token navy #0B2A4A once scrolled past the hero
+   (.is-scrolled, toggled in script.js). */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--header-h);
-  background: rgba(11, 42, 74, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--navy);
   color: var(--white);
+}
+
+html.js-anim .site-header {
+  background: transparent;
+}
+
+html.js-anim .site-header.is-scrolled {
+  background: var(--navy);
+  box-shadow: 0 8px 24px rgba(11, 42, 74, 0.25);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .header-inner {
@@ -276,6 +294,75 @@ button {
   height: 34px;
 }
 
+/* Mobile menu button: the mockup's 2x2 grid icon (p5), not a hamburger.
+   Shown only below 900 px, where the desktop nav is hidden. Opens the
+   mobile nav menu below the header. */
+.mobile-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--white);
+  padding: 0;
+}
+
+.mobile-menu-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-nav {
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  background: var(--navy);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 16px 16px;
+  flex-direction: column;
+  box-shadow: 0 18px 30px rgba(11, 42, 74, 0.35);
+}
+
+.mobile-nav.open {
+  display: flex;
+}
+
+.mobile-nav a {
+  text-decoration: none;
+  font-weight: 600;
+  padding: 12px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mobile-nav a:last-child {
+  border-bottom: none;
+}
+
+.mobile-nav a:hover {
+  color: var(--gold);
+}
+
+@media (max-width: 899px) {
+  .mobile-menu-btn {
+    display: grid;
+  }
+}
+
+@media (min-width: 900px) {
+  .mobile-nav {
+    display: none !important;
+  }
+}
+
 .site-nav {
   display: none;
 }
@@ -300,6 +387,13 @@ button {
 
 .header-controls .btn {
   display: none;
+}
+
+/* Header gold CTA: live fixed size 138x42 (table §2). */
+.header-controls .btn-sm {
+  min-width: 138px;
+  height: 42px;
+  padding: 8px 16px;
 }
 
 .lang-switch {
@@ -346,22 +440,15 @@ button {
 .hero-gradient {
   position: absolute;
   inset: -20%;
-  background: linear-gradient(120deg, var(--navy), var(--ocean), #0a4a6e, var(--navy));
-  background-size: 300% 300%;
+  /* Mockup dark navy gradient (table §1/§3): #071D35 top to #0B3154 bottom.
+     The live bright blue (#0C547F-ish) is replaced. */
+  background: linear-gradient(180deg, #071d35 0%, #0b3154 100%);
+  background-size: 200% 200%;
   opacity: 0.95;
 }
 
 html.js-anim .hero-gradient {
   animation: hero-drift 14s ease-in-out infinite alternate;
-}
-
-.hero-wave {
-  position: absolute;
-  inset-inline: -10%;
-  bottom: -10%;
-  height: 45%;
-  background: radial-gradient(60% 100% at 50% 100%, rgba(47, 182, 201, 0.35), transparent 70%);
-  border-radius: 50% 50% 0 0;
 }
 
 .hero-inner {
@@ -412,6 +499,12 @@ html.js-anim .hero-gradient {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
+}
+
+/* Hero CTAs: live fixed size 166x53 (table §3, mockup CTAs are narrower). */
+.hero-actions .btn {
+  min-width: 166px;
+  min-height: 53px;
 }
 
 @keyframes hero-drift {
@@ -542,8 +635,8 @@ html.js-anim .live-dot {
   position: absolute;
   inset-inline-start: 16px;
   top: 20px;
-  width: 36px;
-  height: 36px;
+  width: 35px;
+  height: 35px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -698,6 +791,7 @@ html.js-anim .live-dot {
 
 .bonus-card {
   padding: 28px;
+  min-height: 121px;
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, var(--navy), var(--ocean));
   color: var(--white);
@@ -767,7 +861,7 @@ html.js-anim .live-dot {
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 50%;
   background: #daf5ec;
   color: #1c8b5f;
   font-weight: 800;
@@ -795,8 +889,8 @@ html.js-anim .live-dot {
 }
 
 .play-btn {
-  width: 76px;
-  height: 76px;
+  width: 71px;
+  height: 71px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.12);
@@ -877,11 +971,12 @@ html.js-anim .live-dot {
 }
 
 /* ===== Footer ===== */
+/* No divider rule above the footer line: the mockup (table §9) has none,
+   the footer is a single clean line. */
 .site-footer {
-  border-top: 1px solid var(--line);
   padding: 28px 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .footer-inner {
@@ -905,14 +1000,17 @@ html.js-anim .live-dot {
 }
 
 /* ===== Floating chat button ===== */
-/* AR (RTL): left edge. EN (LTR): right edge. Logical inset-inline-end flips it. */
+/* Fixed to the VIEWPORT with physical offsets (table §10/§15e): the live
+   button was cut off on scrolled views because its logical offset resolved
+   against a wider container. 56x56 px box, ~45 px bright core, gold dot
+   18 px. Physical left/right per direction: AR (RTL) sits on the left
+   edge, EN (LTR) on the right edge (mockup p5 adaptation rules). */
 .chat-fab {
   position: fixed;
   bottom: 24px;
-  inset-inline-end: 20px;
   z-index: 60;
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: none;
   background: linear-gradient(135deg, var(--aqua), var(--ocean));
@@ -922,6 +1020,16 @@ html.js-anim .live-dot {
   padding: 0;
   box-shadow: 0 12px 28px rgba(14, 90, 138, 0.4);
   transition: bottom 0.3s var(--ease), transform 0.2s var(--ease);
+}
+
+html[dir="ltr"] .chat-fab {
+  right: 22px;
+  left: auto;
+}
+
+html[dir="rtl"] .chat-fab {
+  left: 22px;
+  right: auto;
 }
 
 .chat-fab:hover {
@@ -941,23 +1049,31 @@ html.js-anim .live-dot {
 .chat-unread-dot {
   position: absolute;
   top: -4px;
-  inset-inline-start: -4px;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--gold);
   color: var(--navy);
   border: 2px solid var(--white);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
   line-height: 1;
 }
 
+html[dir="ltr"] .chat-unread-dot {
+  left: -4px;
+  right: auto;
+}
+
+html[dir="rtl"] .chat-unread-dot {
+  right: -4px;
+  left: auto;
+}
+
 .chat-nudge {
   position: absolute;
-  inset-inline-start: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   background: var(--navy);
@@ -968,6 +1084,17 @@ html.js-anim .live-dot {
   font-weight: 600;
   white-space: nowrap;
   box-shadow: var(--shadow-navy);
+}
+
+/* Nudge sits on the viewport-centre side of the button. */
+html[dir="ltr"] .chat-nudge {
+  right: calc(100% + 12px);
+  left: auto;
+}
+
+html[dir="rtl"] .chat-nudge {
+  left: calc(100% + 12px);
+  right: auto;
 }
 
 /* ===== Sticky mobile booking bar ===== */
@@ -997,6 +1124,8 @@ html.js-anim .live-dot {
 
 #sticky-book-bar .btn {
   flex-shrink: 0;
+  min-width: 167px;
+  min-height: 53px;
 }
 
 /* ===== Scroll reveal, gated on html.js-anim ===== */
@@ -1051,6 +1180,12 @@ html.js-anim .reveal.is-visible {
   .booking-card .btn {
     flex-shrink: 0;
   }
+
+  /* Booking gold button: live fixed size 203x63 (table §8). */
+  .booking-card .btn-lg {
+    min-width: 203px;
+    min-height: 63px;
+  }
 }
 
 @media (min-width: 900px) {
@@ -1075,6 +1210,13 @@ html.js-anim .reveal.is-visible {
     grid-template-columns: 1.05fr 0.95fr;
     gap: 48px;
     padding: 80px 0;
+  }
+
+  /* Glass card: 500 px wide at 1200 px (table §3), fully visible. */
+  .flow-card {
+    width: 100%;
+    max-width: 500px;
+    justify-self: end;
   }
 }
 

@@ -35,7 +35,7 @@
   /* ---------- Shell ---------- */
   .shell{ display:none; min-height:100vh; }
   .shell.on{ display:flex; }
-  .sidebar{ width:240px; flex-shrink:0; background:var(--navy); color:#fff; display:flex; flex-direction:column; padding:20px 14px; position:sticky; top:0; height:100vh; }
+  .sidebar{ width:200px; flex-shrink:0; background:var(--navy); color:#fff; display:flex; flex-direction:column; padding:20px 14px; position:sticky; top:0; height:100vh; }
   .side-brand{ display:flex; align-items:center; gap:10px; padding:6px 10px 18px; border-bottom:1px solid rgba(255,255,255,.12); }
   .side-brand .mark{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, var(--ocean), var(--aqua)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; }
   .side-brand b{ font-size:17px; }
@@ -59,11 +59,11 @@
 
   /* ---------- Stats ---------- */
   .stats{ display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:18px; }
-  .stat{ background:#fff; border-radius:var(--radius); padding:18px; box-shadow:0 2px 12px rgba(11,42,74,.07); }
+  .stat{ background:#fff; border-radius:var(--radius); padding:16px 18px; box-shadow:0 2px 12px rgba(11,42,74,.07); }
   .stat .label{ font-size:13px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
   .stat .label .ic{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#EAF4F8; color:var(--ocean); }
   .stat .label .ic svg{ width:19px; height:19px; }
-  .stat b{ display:block; font-size:30px; color:var(--navy); margin-top:6px; line-height:1.1; }
+  .stat b{ display:block; font-size:28px; color:var(--navy); margin-top:6px; line-height:1.1; }
   .stat span.sub{ font-size:13px; color:var(--green); font-weight:600; }
 
   /* ---------- Cards, table ---------- */
@@ -84,6 +84,10 @@
   tr.row.active{ background:#EAF4F8; }
   .who b{ display:block; }
   .who span{ font-size:12px; color:var(--muted); direction:ltr; display:block; }
+  .google-id{ font-size:12px; color:var(--green); font-weight:700; margin-top:2px; }
+  .detail-google{ background:#F4FBF7; border:1.5px solid #CDEEDD; border-radius:var(--radius); padding:12px 14px; margin-top:12px; font-size:14px; line-height:1.8; }
+  .detail-google b{ color:var(--green); display:block; font-size:13px; }
+  .detail-google .pill{ margin-top:6px; }
   .pill{ display:inline-block; font-size:12px; font-weight:700; padding:4px 11px; border-radius:999px; }
   .pill.pending{ background:var(--amber-bg); color:var(--amber); }
   .pill.approved{ background:var(--green-bg); color:var(--green); }
@@ -103,8 +107,17 @@
   .btn-ghost{ background:#fff; color:var(--ocean); border:1px solid rgba(14,90,138,.35); }
   .btn:disabled{ opacity:.55; cursor:not-allowed; }
 
-  /* ---------- Detail panel ---------- */
-  .detail-grid{ display:grid; grid-template-columns:1fr 340px; gap:16px; align-items:start; }
+  /* ---------- Bookings layout (PDF page 7) ----------
+     Table card and detail panel sit side by side, table ~63% / detail
+     ~37% of the row, like the mockup. The detail panel itself is a single
+     stacked column at this width (payment card, AI checklist, actions). */
+  .bookings-layout{ display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr); gap:16px; align-items:start; }
+  .bookings-layout .card{ margin-bottom:0; }
+  /* Before a booking is selected the table spans the full row; once the
+     detail panel opens, the table takes the left ~63% (mockup p7). */
+  .bookings-layout > .card:first-child{ grid-column:1 / -1; }
+  .bookings-layout.has-detail > .card:first-child{ grid-column:auto; }
+  .detail-grid{ display:grid; grid-template-columns:1fr; gap:16px; align-items:start; }
   .pay-box{ background:#EFF6FA; border-radius:var(--radius); padding:16px; margin-top:12px; }
   .pay-box .method{ font-weight:700; color:var(--ocean); }
   .pay-box .amount{ font-size:26px; font-weight:800; color:var(--navy); margin:4px 0; }
@@ -117,7 +130,7 @@
   .ai-row .ok{ color:var(--green); font-weight:700; }
   .ai-row .bad{ color:var(--red); font-weight:700; }
   .actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
-  .actions .btn{ flex:1; min-width:120px; }
+  .actions .btn{ flex:1; min-width:120px; min-height:44px; }
   .approve-note{ font-size:13px; color:var(--muted); margin-top:12px; line-height:1.7; }
   .note-item{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:8px; background:#FBFCFE; font-size:14px; }
   .note-item time{ display:block; font-size:12px; color:var(--muted); margin-top:4px; }
@@ -151,6 +164,7 @@
     .side-nav{ flex-direction:row; flex-wrap:wrap; margin-top:0; margin-inline-start:8px; }
     .side-foot{ margin-top:0; border-top:none; padding:0; margin-inline-start:auto; }
     .stats{ grid-template-columns:repeat(2, 1fr); }
+    .bookings-layout{ grid-template-columns:1fr; }
     .detail-grid{ grid-template-columns:1fr; }
     .main{ padding:16px; }
   }
@@ -257,6 +271,7 @@
 
     <!-- Bookings -->
     <section id="tab-bookings" style="display:none">
+      <div class="bookings-layout" id="bookingsLayout">
       <div class="card">
         <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
           <h2 style="flex:1" data-i18n="bookingsTitle">الحجوزات</h2>
@@ -284,6 +299,7 @@
           <div>
             <h2 id="detailName"></h2>
             <p class="muted" id="detailRef" style="margin:4px 0 0"></p>
+            <div class="detail-google" id="detailGoogle" style="display:none"></div>
             <div class="pay-box">
               <span class="method" id="detailMethod"></span>
               <div class="amount" id="detailAmount"></div>
@@ -313,6 +329,7 @@
             <div id="notesList"></div>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -439,7 +456,8 @@
       sessionsAllowedAll: "كل الجلسات",
       sessionsAllowedSome: "جلسات",
       toLabel: "إلى", refLabel: "المرجع", dateLabel: "التاريخ",
-      unknown: "غير معروف", noName: "بدون اسم"
+      unknown: "غير معروف", noName: "بدون اسم",
+      googleVerified: "حساب جوجل موثّق", googleAccount: "حساب جوجل"
     },
     en: {
       authTitle: "AI Automation Admin",
@@ -500,7 +518,8 @@
       sessionsAllowedAll: "All sessions",
       sessionsAllowedSome: "sessions",
       toLabel: "To", refLabel: "Ref", dateLabel: "Date",
-      unknown: "Unknown", noName: "No name"
+      unknown: "Unknown", noName: "No name",
+      googleVerified: "Verified Google account", googleAccount: "Google account"
     }
   };
 
@@ -632,6 +651,17 @@
     $("statAiSub").textContent = reviewed.length ? (t("ofReviewed") + " " + reviewed.length) : "";
   }
 
+  /* Verified Google identity, stored with the booking at /upload time.
+     Bookings made before Google sign-in was required have no google
+     block, so no badge is shown for them. */
+  function appendGoogleIdentity(wrap, b){
+    if(!b || !b.google || !b.google.verified) return;
+    wrap.appendChild(el("div", "✓ " + t("googleVerified"), "google-id"));
+    if(b.google.email && b.google.email !== b.email){
+      wrap.appendChild(el("span", b.google.email));
+    }
+  }
+
   /* ---------- Tables ---------- */
   function rowFor(b){
     var tr = el("tr", null, "row");
@@ -640,6 +670,7 @@
     var wrap = el("div");
     wrap.appendChild(el("b", b.name || b.studentName || t("noName")));
     wrap.appendChild(el("span", b.email || ""));
+    appendGoogleIdentity(wrap, b);
     who.appendChild(wrap);
     whoTd.appendChild(who);
     tr.appendChild(whoTd);
@@ -693,6 +724,7 @@
       var wrap = el("div");
       wrap.appendChild(el("b", b.name || b.studentName || t("noName")));
       wrap.appendChild(el("span", b.email || ""));
+      appendGoogleIdentity(wrap, b);
       who.appendChild(wrap); whoTd.appendChild(who);
       tr.appendChild(whoTd);
       tr.appendChild(el("td", planLabel(b)));
@@ -712,6 +744,7 @@
     if(tr) tr.classList.add("active");
     renderDetail();
     $("detailCard").style.display = "block";
+    $("bookingsLayout").classList.add("has-detail");
     $("detailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function checkRow(label, value, ok){
@@ -725,6 +758,18 @@
     var b = selected, a = aiOf(b);
     $("detailName").textContent = b.name || b.studentName || t("noName");
     $("detailRef").textContent = (b.orderRef ? ("#" + b.orderRef) : "") + " · " + planLabel(b);
+    var gBox = $("detailGoogle");
+    if(b.google && b.google.verified){
+      gBox.style.display = "block";
+      gBox.innerHTML = "";
+      gBox.appendChild(el("b", t("googleAccount")));
+      gBox.appendChild(el("div", b.google.name || b.name || t("noName")));
+      gBox.appendChild(el("div", b.google.email || b.email || ""));
+      gBox.appendChild(el("span", "✓ " + t("googleVerified"), "pill approved"));
+    }else{
+      gBox.style.display = "none";
+      gBox.innerHTML = "";
+    }
     $("detailMethod").textContent = b.paymentMethod || b.method || t("unknown");
     $("detailAmount").textContent = fmtMoney(b.amount, b.currency);
     $("detailMeta").textContent =

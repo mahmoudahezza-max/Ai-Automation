@@ -17,6 +17,9 @@ const MAX_UPLOAD_ATTEMPTS = 3;
 const PHONE_MIN_DIGITS = 8;
 const PHONE_MAX_DIGITS = 15;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GOOGLE_CLIENT_ID = "479303717530-jsmngnpu2hd7jhsc8rbnarpugtnm1agr.apps.googleusercontent.com";
+const TOKEN_KEY = "ai_automation_google_token";
+const GSI_SCRIPT_URL = "https://accounts.google.com/gsi/client";
 
 const STRINGS = {
   ar: {
@@ -104,6 +107,15 @@ const STRINGS = {
     destinationMismatch: "التحويل مش موجّه لرقم الدفع بتاعنا.",
     notReceipt: "الصورة دي مش باين إنها إيصال تحويل.",
     dateOld: "تاريخ التحويل مش قريب، لازم يكون تحويل جديد.",
+    signinTitle: "سجّل دخولك بجوجل عشان تحجز",
+    signinBody: "الحجز مربوط بحساب جوجل بتاعك، عشان بعد الموافقة يتفتح لك الكورس على نفس الحساب.",
+    signinFailed: "تعذّر تحميل زر جوجل، جرّب تاني أو كلمنا على واتساب.",
+    retrySignin: "إعادة المحاولة",
+    signedInAs: "مسجّل دخولك بحساب جوجل",
+    signOut: "تسجيل الخروج",
+    signedOut: "تم تسجيل الخروج.",
+    signinNeeded: "انتهت جلسة جوجل، سجّل دخولك تاني عشان نكمّل الحجز.",
+    prefilledDetails: "هستخدم الاسم والإيميل بتوع حساب جوجل بتاعك في الحجز:",
   },
   en: {
     title: "Booking Assistant",
@@ -190,6 +202,15 @@ const STRINGS = {
     destinationMismatch: "The transfer was not sent to our payment number.",
     notReceipt: "This image does not look like a transfer receipt.",
     dateOld: "The transfer date is not recent, it must be a new transfer.",
+    signinTitle: "Sign in with Google to book",
+    signinBody: "Your booking is tied to your Google account, so after approval the course opens on that same account.",
+    signinFailed: "Could not load the Google button, try again or message us on WhatsApp.",
+    retrySignin: "Try again",
+    signedInAs: "Signed in with Google",
+    signOut: "Sign out",
+    signedOut: "Signed out.",
+    signinNeeded: "Your Google session expired, sign in again to continue the booking.",
+    prefilledDetails: "I will use the name and email from your Google account for this booking:",
   },
 };
 
@@ -220,6 +241,10 @@ const state = {
   attemptsUsed: 0,
   file: null,
   fileDataUrl: "",
+  googleToken: "",
+  googleName: "",
+  googleEmail: "",
+  googleSub: "",
 };
 
 /* Countries offered as quick replies. The widget sends the ISO code (or the
@@ -268,6 +293,175 @@ function makeSessionId() {
     /* fall through to the fallback below */
   }
   return "s-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1000000).toString(36);
+}
+
+/* ---------- Google sign-in (Identity Services) ----------
+   Booking requires a Google sign-in BEFORE the booking flow, so every
+   booking is tied to a verified Google account. The ID token is sent
+   with the /upload request (Authorization: Bearer) and the Worker
+   verifies it with the same JWKS check the admin and buyer pages use.
+   The token lives under the same localStorage key the admin and buyer
+   pages use, so one sign-in works across the site. The client only
+   decodes the token payload to display and prefill the profile; the
+   Worker is the one that verifies the signature. */
+
+function decodeTokenPayload(tok) {
+  try {
+    const parts = tok.split(".");
+    if (parts.length !== 3) return null;
+    let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return JSON.parse(atob(b64));
+  } catch (e) {
+    return null;
+  }
+}
+
+function readSavedGoogleToken() {
+  try {
+    const saved = localStorage.getItem(TOKEN_KEY) || "";
+    if (!saved) return "";
+    const payload = decodeTokenPayload(saved);
+    if (payload && payload.exp && payload.exp * 1000 > Date.now()) return saved;
+  } catch (e) {
+    /* fall through: no usable saved token */
+  }
+  return "";
+}
+
+function setGoogleIdentity(idToken) {
+  const payload = decodeTokenPayload(idToken);
+  if (!payload || !payload.sub) return false;
+  state.googleToken = idToken;
+  state.googleSub = payload.sub || "";
+  state.googleName = payload.name || "";
+  state.googleEmail = payload.email || "";
+  try {
+    localStorage.setItem(TOKEN_KEY, idToken);
+  } catch (e) {
+    /* storage unavailable: the token still works for this visit */
+  }
+  return true;
+}
+
+function restoreGoogleIdentity() {
+  const saved = readSavedGoogleToken();
+  if (!saved) return false;
+  return setGoogleIdentity(saved);
+}
+
+function clearGoogleIdentity() {
+  state.googleToken = "";
+  state.googleSub = "";
+  state.googleName = "";
+  state.googleEmail = "";
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch (e) {
+    /* ignore */
+  }
+  try {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+/* The landing page does not load the Google Identity Services script,
+   so the widget loads it itself on demand. */
+let gsiLoadPromise = null;
+
+function loadGsi() {
+  if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+  if (gsiLoadPromise) return gsiLoadPromise;
+  gsiLoadPromise = new Promise(function (resolve, reject) {
+    const s = document.createElement("script");
+    s.src = GSI_SCRIPT_URL;
+    s.async = true;
+    s.defer = true;
+    s.onload = function () {
+      resolve();
+    };
+    s.onerror = function () {
+      gsiLoadPromise = null;
+      reject(new Error("gsi load failed"));
+    };
+    document.head.appendChild(s);
+  });
+  return gsiLoadPromise;
+}
+
+function showSignedInCard() {
+  const card = el("div", "aia-card");
+  card.appendChild(el("h3", null, t("signedInAs")));
+  const who = el("div", "aia-summary-row");
+  who.appendChild(el("span", null, t("nameLabel")));
+  who.appendChild(el("span", null, state.googleName || state.googleEmail));
+  card.appendChild(who);
+  const mail = el("div", "aia-summary-row");
+  mail.appendChild(el("span", null, t("emailLabel")));
+  mail.appendChild(el("span", null, state.googleEmail));
+  card.appendChild(mail);
+  const out = el("button", "aia-ocean-btn", t("signOut"));
+  out.type = "button";
+  out.addEventListener("click", function () {
+    clearGoogleIdentity();
+    addBotText(t("signedOut"));
+    showGreeting();
+  });
+  card.appendChild(out);
+  addBotCard(card);
+}
+
+function onGoogleSignIn(resp) {
+  if (!resp || !resp.credential || !setGoogleIdentity(resp.credential)) {
+    addBotText(t("signinFailed"));
+    return;
+  }
+  showSignedInCard();
+  if (state.file && state.fileDataUrl && state.planId) {
+    /* The token expired mid-upload: go back to the upload step with the
+       receipt still attached, instead of restarting the booking. */
+    showUpload();
+    return;
+  }
+  startBookingFlow();
+}
+
+function showSignIn() {
+  state.step = "signin";
+  setQuick([]);
+  addBotText(t("signinTitle"));
+  addBotText(t("signinBody"));
+  const card = el("div", "aia-card");
+  card.style.textAlign = "center";
+  const btnWrap = el("div");
+  btnWrap.style.display = "flex";
+  btnWrap.style.justifyContent = "center";
+  card.appendChild(btnWrap);
+  addBotCard(card);
+  setQuick([
+    { label: t("retrySignin"), onClick: showSignIn },
+    { label: t("backToStart"), onClick: showGreeting },
+  ]);
+  loadGsi()
+    .then(function () {
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleSignIn });
+      google.accounts.id.renderButton(btnWrap, { theme: "outline", size: "large", text: "signin_with", width: 280 });
+      /* If the visitor already has an active Google session in this
+         browser, Identity Services may sign them in with one tap. The
+         button above stays as the fallback either way. */
+      try {
+        google.accounts.id.prompt();
+      } catch (e) {
+        /* One Tap unavailable: the button is enough */
+      }
+    })
+    .catch(function () {
+      addBotText(t("signinFailed"));
+    });
 }
 
 /* ---------- DOM helpers ---------- */
@@ -544,7 +738,23 @@ async function fetchConfig(qs) {
   return res.json();
 }
 
+/* The booking gate: a verified Google account is required before any
+   booking step. A saved token from this site (chat, admin, or buyer
+   area) is reused when it is still valid. The "ask a question" path
+   stays usable without sign-in: it only serves canned answers and
+   never creates a booking, so it cannot weaken this gate. */
 async function startBooking() {
+  const hadToken = !!state.googleToken;
+  if (!state.googleToken) restoreGoogleIdentity();
+  if (!state.googleToken) {
+    showSignIn();
+    return;
+  }
+  if (!hadToken) showSignedInCard();
+  await startBookingFlow();
+}
+
+async function startBookingFlow() {
   state.step = "loading";
   setQuick([]);
   addBotText(t("loadingPlans"));
@@ -701,6 +911,19 @@ function showPriceCard(plan) {
 /* ---------- step 3: collect details ---------- */
 
 function startForm() {
+  /* Name and email come from the verified Google account, so the
+     visitor is only asked for the WhatsApp number here. */
+  if (state.googleName) state.name = state.googleName;
+  if (state.googleEmail) state.email = state.googleEmail;
+  if (state.name && state.email) {
+    addBotText(t("prefilledDetails"));
+    addBotText(state.name + " (" + state.email + ")");
+    state.step = "form-phone";
+    addBotText(t("askPhone"));
+    setQuick([]);
+    inputEl.focus();
+    return;
+  }
   state.step = "form-name";
   addBotText(t("askName"));
   setQuick([]);
@@ -727,6 +950,13 @@ function handleSend() {
     state.name = value;
     addUserText(value);
     inputEl.value = "";
+    if (state.googleEmail) {
+      /* Email already comes from the verified Google account. */
+      state.email = state.googleEmail;
+      state.step = "form-phone";
+      addBotText(t("askPhone"));
+      return;
+    }
     state.step = "form-email";
     addBotText(t("askEmail"));
     return;
@@ -752,7 +982,7 @@ function handleSend() {
     state.phone = digits;
     addUserText(value);
     inputEl.value = "";
-    showPlanChips();
+    showSummary();
     return;
   }
   if (state.step === "question") {
@@ -883,6 +1113,16 @@ function showUpload() {
     sendUpload(sendBtnEl, zone);
   });
 
+  /* A receipt already attached (for example after re-signing in when
+     the token expired mid-upload) is restored into this fresh card. */
+  if (state.file && state.fileDataUrl) {
+    preview.src = state.fileDataUrl;
+    preview.classList.remove("aia-hidden");
+    fileName.textContent = state.file.name;
+    fileName.classList.remove("aia-hidden");
+    sendBtnEl.disabled = false;
+  }
+
   card.appendChild(zone);
   card.appendChild(fileInput);
   card.appendChild(preview);
@@ -930,7 +1170,10 @@ async function sendUpload(btn, zone) {
   try {
     const response = await fetch(WORKER_URL + "/upload", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + state.googleToken,
+      },
       body: JSON.stringify({
         name: state.name,
         email: state.email,
@@ -942,6 +1185,16 @@ async function sendUpload(btn, zone) {
         sessionId: state.sessionId,
       }),
     });
+    if (response.status === 401) {
+      /* Token expired or invalid: the Worker rejected the request
+         before counting an upload attempt, so re-signing in and
+         retrying costs nothing. */
+      checkingWrap.remove();
+      clearGoogleIdentity();
+      addBotText(t("signinNeeded"));
+      showSignIn();
+      return;
+    }
     res = await response.json();
   } catch (e) {
     checkingWrap.remove();

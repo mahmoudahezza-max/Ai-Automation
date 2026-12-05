@@ -199,6 +199,7 @@ const I18N = {
     footerRefund: "سياسة الاسترداد",
     chatNudge: "عندك سؤال؟ احجز من هنا",
     chatFabLabel: "افتح مساعد الحجز",
+    menuLabel: "القائمة",
     stickyBookText: "المقاعد محدودة",
     detailsOpen: "أقل تفاصيل",
     detailsClosed: "اعرف أكتر",
@@ -253,6 +254,7 @@ const I18N = {
     footerRefund: "Refund policy",
     chatNudge: "Questions? Book here",
     chatFabLabel: "Open the booking assistant",
+    menuLabel: "Menu",
     stickyBookText: "Seats are limited",
     detailsOpen: "Show less",
     detailsClosed: "Learn more",
@@ -307,6 +309,9 @@ function applyLanguage(lang) {
 
   const fab = document.getElementById("chat-fab");
   if (fab) fab.setAttribute("aria-label", dict.chatFabLabel);
+
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  if (menuBtn) menuBtn.setAttribute("aria-label", dict.menuLabel);
 
   renderSessions(lang);
   updateSoundLabel();
@@ -452,6 +457,44 @@ function updateSoundLabel() {
   btn.setAttribute("title", soundOn ? I18N[currentLang].soundOn : I18N[currentLang].soundOff);
 }
 
+/* ---------- Header: transparent over the hero, solid navy past it ----------
+   The header is transparent over the dark-navy hero gradient (mockup p2)
+   and turns solid token navy #0B2A4A once the hero has scrolled past it,
+   so the white nav text stays readable over the light sections. */
+function initHeaderState() {
+  const header = document.querySelector(".site-header");
+  const hero = document.querySelector(".hero");
+  if (!header || !hero) return;
+  const onScroll = () => {
+    const pastHero = window.scrollY > Math.max(0, hero.offsetHeight - 72);
+    header.classList.toggle("is-scrolled", pastHero);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+}
+
+/* ---------- Mobile menu (mockup p5 grid icon) ---------- */
+function initMobileMenu() {
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  const mobileNav = document.getElementById("mobile-nav");
+  if (!menuBtn || !mobileNav) return;
+  const closeMenu = () => {
+    mobileNav.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  };
+  menuBtn.addEventListener("click", () => {
+    const open = mobileNav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  mobileNav.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", closeMenu);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+}
+
 /* ---------- Sticky mobile booking bar ---------- */
 function initStickyBar() {
   const onScroll = () => {
@@ -481,4 +524,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   initStickyBar();
+  initHeaderState();
+  initMobileMenu();
 });

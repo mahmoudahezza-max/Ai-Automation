@@ -22,8 +22,9 @@
   button:focus-visible, a:focus-visible{ outline:2px solid var(--aqua); outline-offset:2px; }
 
   /* ---------- Header ---------- */
-  .site-header{ background:linear-gradient(135deg, var(--navy), var(--ocean)); color:#fff; padding:14px 0; position:sticky; top:0; z-index:10; }
-  .header-inner{ max-width:1180px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:18px; }
+  /* One header style everywhere, 72 px tall (same as the landing page). */
+  .site-header{ background:linear-gradient(135deg, var(--navy), var(--ocean)); color:#fff; height:72px; position:sticky; top:0; z-index:10; }
+  .header-inner{ max-width:1100px; margin:0 auto; padding:0 20px; height:100%; display:flex; align-items:center; gap:18px; }
   .brand{ display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; font-size:18px; }
   .brand-mark{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, var(--ocean), var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:20px; }
   .site-nav{ display:flex; gap:4px; margin-inline-start:8px; }
@@ -37,8 +38,15 @@
   .user-chip .avatar{ width:34px; height:34px; border-radius:50%; background:var(--gold); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:800; }
 
   /* ---------- Layout ---------- */
-  main{ max-width:1180px; margin:0 auto; padding:24px 20px 48px; }
-  .layout{ display:grid; grid-template-columns:380px 1fr; gap:20px; align-items:start; }
+  /* Container 1100 px, same as the landing page. Mockup p8: session list
+     ~409 eq px on the start-opposite side, player ~699 eq px. In RTL the
+     player (first grid track) sits on the right and the list on the left;
+     in EN the layout mirrors. Placement is explicit so DOM order (list
+     first, for screen readers) does not decide the visual order. */
+  main{ max-width:1100px; margin:0 auto; padding:24px 20px 48px; }
+  .layout{ display:grid; grid-template-columns:minmax(0, 1fr) 400px; gap:20px; align-items:start; }
+  .layout > section:first-child{ grid-column:2; }
+  .layout > section:last-child{ grid-column:1; }
   .card{ background:#fff; border-radius:var(--radius-lg); box-shadow:0 2px 14px rgba(11,42,74,.07); padding:20px; }
   .card h2{ margin:0; font-size:19px; color:var(--navy); }
   .muted{ color:var(--muted); font-size:14px; line-height:1.7; }
@@ -61,7 +69,7 @@
   .progress-fill{ height:100%; background:linear-gradient(90deg, var(--aqua), var(--ocean)); border-radius:999px; transition:width .4s ease; }
   .progress-text{ font-size:13px; color:var(--muted); font-weight:600; }
   .session-list{ margin-top:16px; display:flex; flex-direction:column; gap:8px; }
-  .session-row{ display:flex; align-items:center; gap:12px; width:100%; text-align:start; background:#fff; border:1.5px solid var(--line); border-radius:var(--radius); padding:12px 14px; }
+  .session-row{ display:flex; align-items:center; gap:12px; width:100%; text-align:start; background:#fff; border:1.5px solid var(--line); border-radius:var(--radius); padding:10px 14px; }
   .session-row:hover{ border-color:var(--aqua); }
   .session-row.current{ border-color:var(--aqua); background:#EFFAFB; }
   .session-row .state{ width:32px; height:32px; border-radius:50%; background:#EAF4F8; color:var(--ocean); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -73,8 +81,8 @@
 
   /* ---------- Player ---------- */
   .player{ border-radius:var(--radius-lg); overflow:hidden; background:linear-gradient(135deg, var(--navy) 0%, var(--ocean) 70%, #157A9E 100%); color:#fff; aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; position:relative; }
-  .player .play-ring{ width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; }
-  .player .play-ring svg{ width:34px; height:34px; fill:#fff; margin-inline-start:4px; }
+  .player .play-ring{ width:71px; height:71px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; }
+  .player .play-ring svg{ width:30px; height:30px; fill:#fff; margin-inline-start:4px; }
   .player h3{ margin:0; font-size:20px; }
   .player p{ margin:0; color:#CFDAE8; font-size:14px; }
   .player video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
@@ -85,9 +93,9 @@
      Logical properties mirror the chrome in EN (LTR). */
   .player-controls{ position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; pointer-events:none; }
   .player-big-play-wrap{ flex:1; display:flex; align-items:center; justify-content:center; min-height:0; }
-  .player-big-play{ width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; padding:0; pointer-events:auto; transition:transform .15s ease, background .15s ease; }
+  .player-big-play{ width:71px; height:71px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; padding:0; pointer-events:auto; transition:transform .15s ease, background .15s ease; }
   .player-big-play:hover{ background:rgba(255,255,255,.28); transform:scale(1.04); }
-  .player-big-play svg{ width:34px; height:34px; fill:#fff; }
+  .player-big-play svg{ width:30px; height:30px; fill:#fff; }
   .player-big-play svg.icon-play{ margin-inline-start:4px; }
   .player-chrome{ padding:0 16px 12px; }
   .player-progress{ position:relative; height:4px; border-radius:999px; background:rgba(255,255,255,.35); cursor:pointer; pointer-events:auto; }
@@ -132,6 +140,7 @@
 
   @media (max-width: 900px){
     .layout{ grid-template-columns:1fr; }
+    .layout > section:first-child, .layout > section:last-child{ grid-column:auto; }
     .under-cards{ grid-template-columns:1fr; }
     .site-nav{ display:none; }
     .player-big-play{ width:64px; height:64px; }
