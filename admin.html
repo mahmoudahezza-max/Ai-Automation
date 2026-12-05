@@ -76,6 +76,7 @@
   .tab.pending.active{ background:var(--gold); border-color:var(--gold); color:var(--navy); }
   .tab.approved.active{ background:var(--green); border-color:var(--green); color:#fff; }
   .tab.rejected.active{ background:var(--red); border-color:var(--red); color:#fff; }
+  .tab.failed_check.active{ background:var(--red); border-color:var(--red); color:#fff; }
   .table-wrap{ overflow-x:auto; margin-top:12px; }
   table{ width:100%; border-collapse:collapse; font-size:14px; min-width:640px; }
   th, td{ padding:11px 8px; border-bottom:1px solid var(--line); text-align:start; vertical-align:middle; }
@@ -93,6 +94,7 @@
   .pill.pending{ background:var(--amber-bg); color:var(--amber); }
   .pill.approved{ background:var(--green-bg); color:var(--green); }
   .pill.rejected{ background:var(--red-bg); color:var(--red); }
+  .pill.failed_check{ background:var(--red-bg); color:var(--red); }
   .pill.test{ background:#FEF3C7; color:#92400E; }
   .ai{ font-weight:700; font-size:13px; white-space:nowrap; }
   .ai .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-inline-end:5px; }
@@ -282,6 +284,7 @@
             <button type="button" class="tab pending" data-status="pending"><span data-i18n="tabPending">في الانتظار</span> <span id="countPending"></span></button>
             <button type="button" class="tab approved" data-status="approved"><span data-i18n="tabApproved">مقبول</span> <span id="countApproved"></span></button>
             <button type="button" class="tab rejected" data-status="rejected"><span data-i18n="tabRejected">مرفوض</span> <span id="countRejected"></span></button>
+            <button type="button" class="tab failed_check" data-status="failed_check"><span data-i18n="tabFailed">فشل الفحص</span> <span id="countFailed"></span></button>
           </div>
           <button type="button" class="btn btn-ghost" id="refreshBtn" data-i18n="refresh">تحديث</button>
           <button type="button" class="btn btn-navy" id="testBookingBtn" data-i18n="testBooking">حجز تجريبي</button>
@@ -319,6 +322,7 @@
               <div id="aiRows"></div>
               <div class="ai-row"><b data-i18n="aiConfidence">الثقة</b><b id="aiConf"></b></div>
               <p class="muted" id="aiReason" style="margin:8px 0 0; font-size:13px"></p>
+              <p id="failReasonBox" style="display:none; margin:10px 0 0; font-size:14px; background:#FDECEA; border:1.5px solid #F5C6C0; border-radius:12px; padding:10px 12px; color:#8E2B21"><b data-i18n="failReasonLabel">سبب الرفض</b>: <span id="failReasonText"></span></p>
             </div>
             <div class="actions">
               <button type="button" class="btn btn-green" id="approveBtn" data-i18n="approve">موافقة</button>
@@ -414,7 +418,7 @@
       statAi: "تحقق تلقائي بالذكاء الاصطناعي",
       recentTitle: "أحدث الحجوزات",
       bookingsTitle: "الحجوزات",
-      tabAll: "الكل", tabPending: "في الانتظار", tabApproved: "مقبول", tabRejected: "مرفوض",
+      tabAll: "الكل", tabPending: "في الانتظار", tabApproved: "مقبول", tabRejected: "مرفوض", tabFailed: "فشل الفحص",
       refresh: "تحديث",
       colStudent: "الطالب", colPlan: "الخطة", colAmount: "المبلغ", colStatus: "الحالة",
       colAi: "فحص الذكاء الاصطناعي", colSubmitted: "تاريخ الإرسال", colSessions: "الجلسات المتاحة",
@@ -438,7 +442,8 @@
       accessSub: "الطلاب اللي اتفتح لهم الكورس، والجلسات المتاحة لكل واحد فيهم.",
       noAccess: "لسه مفيش حد اتفتح له الوصول.",
       planFull: "الكورس كامل", planSingle: "جلسة واحدة",
-      statusPending: "في الانتظار", statusApproved: "مقبول", statusRejected: "مرفوض",
+      statusPending: "في الانتظار", statusApproved: "مقبول", statusRejected: "مرفوض", statusFailed_check: "فشل الفحص",
+      failReasonLabel: "سبب الرفض", failNotReceipt: "الصورة مش باين إنها إيصال تحويل", failDestinationMismatch: "التحويل مش موجّه لرقم الدفع بتاعنا", failAmountMismatch: "المبلغ في الإيصال مش مطابق للباقة", failDateOld: "تاريخ التحويل قديم، لازم يكون خلال آخر ٧ أيام", failLowConfidence: "الصورة مش واضحة كفاية للتحقق",
       aiVerified: "تم التحقق", aiReviewing: "قيد المراجعة", aiMismatch: "عدم تطابق", aiDuplicate: "مرجع مكرر",
       aiUnknown: "لم يتم الفحص",
       ofReviewed: "من اللي اتراجعوا",
@@ -483,7 +488,7 @@
       statAi: "AI auto-verified",
       recentTitle: "Latest bookings",
       bookingsTitle: "Bookings",
-      tabAll: "All", tabPending: "Pending", tabApproved: "Approved", tabRejected: "Rejected",
+      tabAll: "All", tabPending: "Pending", tabApproved: "Approved", tabRejected: "Rejected", tabFailed: "Failed check",
       refresh: "Refresh",
       colStudent: "Student", colPlan: "Plan", colAmount: "Amount", colStatus: "Status",
       colAi: "AI check", colSubmitted: "Submitted", colSessions: "Sessions allowed",
@@ -507,7 +512,8 @@
       accessSub: "Students who have been granted access, and the sessions available to each.",
       noAccess: "Nobody has been granted access yet.",
       planFull: "Full course", planSingle: "Single session",
-      statusPending: "Pending", statusApproved: "Approved", statusRejected: "Rejected",
+      statusPending: "Pending", statusApproved: "Approved", statusRejected: "Rejected", statusFailed_check: "Check failed",
+      failReasonLabel: "Rejection reason", failNotReceipt: "The image does not look like a transfer receipt", failDestinationMismatch: "The transfer was not sent to our payment number", failAmountMismatch: "The amount on the receipt does not match the plan", failDateOld: "The transfer date is old, it must be within the last 7 days", failLowConfidence: "The image is not clear enough to verify",
       aiVerified: "Verified", aiReviewing: "Reviewing", aiMismatch: "Mismatch", aiDuplicate: "Duplicate ref",
       aiUnknown: "Not checked",
       ofReviewed: "of reviewed",
@@ -602,6 +608,20 @@
     if(st === "duplicate") return t("aiDuplicate");
     if(st === "mismatch") return t("aiMismatch") + pct;
     return t("aiReviewing") + (pct || "");
+  }
+
+  /* Why the AI check failed, derived from the same fields the server
+     uses, in the same order. Shown only for failed-check bookings. */
+  function failReasonOf(b){
+    if(statusOf(b) !== "failed_check") return null;
+    var a = aiOf(b), v = b.aiVerdict || {};
+    if(v.is_transfer_receipt !== true) return t("failNotReceipt");
+    if(a.receiverMatches === false) return t("failDestinationMismatch");
+    if(a.amountMatches === false) return t("failAmountMismatch");
+    if(a.dateRecent === false) return t("failDateOld");
+    var conf = a.confidence;
+    if(conf !== undefined && conf !== null && Number(conf) < 0.8) return t("failLowConfidence");
+    return null;
   }
 
   /* ---------- Language ---------- */
@@ -725,12 +745,13 @@
   }
   function renderBookings(){
     var body = $("bookingsBody"); if(!body) return;
-    var counts = { all: bookings.length, pending: 0, approved: 0, rejected: 0 };
+    var counts = { all: bookings.length, pending: 0, approved: 0, rejected: 0, failed_check: 0 };
     bookings.forEach(function(b){ var s = statusOf(b); if(counts[s] !== undefined) counts[s]++; });
     $("countAll").textContent = counts.all ? "(" + counts.all + ")" : "";
     $("countPending").textContent = counts.pending ? "(" + counts.pending + ")" : "";
     $("countApproved").textContent = counts.approved ? "(" + counts.approved + ")" : "";
     $("countRejected").textContent = counts.rejected ? "(" + counts.rejected + ")" : "";
+    $("countFailed").textContent = counts.failed_check ? "(" + counts.failed_check + ")" : "";
     body.innerHTML = "";
     var list = currentFilter === "all" ? bookings : bookings.filter(function(b){ return statusOf(b) === currentFilter; });
     $("bookingsEmpty").style.display = list.length ? "none" : "block";
@@ -812,6 +833,9 @@
     var conf = a.confidence;
     $("aiConf").textContent = (conf !== undefined && conf !== null) ? Math.round(Number(conf) <= 1 ? Number(conf) * 100 : Number(conf)) + "%" : "-";
     $("aiReason").textContent = a.reason || "";
+    var fr = failReasonOf(b);
+    $("failReasonBox").style.display = fr ? "block" : "none";
+    if(fr) $("failReasonText").textContent = fr;
     renderNotes(b);
   }
   function renderShot(b){
