@@ -110,9 +110,9 @@
                  object-fit cover, plays inline, stays muted until clicked. -->
             <figure class="video-slot" id="trailer-video" aria-label="تريلر تشويقي">
               <div class="video-placeholder">
-                <video id="trailerPlayer" src="videos/trailer.mp4" poster="videos/trailer-poster.jpg" playsinline muted preload="metadata"></video>
+                <video id="trailerPlayer" src="videos/trailer.mp4" poster="videos/trailer-poster.jpg" playsinline muted preload="auto" onclick="this.muted=false; this.paused ? this.play() : this.pause();"></video>
                 <span class="trailer-chip" data-i18n="trailerChip">تريلر الكورس</span>
-                <button class="play-btn" type="button" id="trailerPlayBtn" aria-label="تشغيل التريلر">
+                <button class="play-btn" type="button" id="trailerPlayBtn" aria-label="تشغيل التريلر" onclick="var v=document.getElementById('trailerPlayer'); if(v){v.muted=false; v.paused ? v.play() : v.pause();}">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                 </button>
                 <span class="video-caption" data-i18n="trailerCaption">اسمع قبل ما تتصفح · ٥٨ ثانية</span>

@@ -737,26 +737,9 @@ img.brand-mark {
 }
 
 @media (min-width: 900px) {
-  .trailer-body {
-    grid-template-columns: 1fr 32%;
-    align-items: stretch;
-  }
-
-  /* RTL: column 1 is the right side (cards), column 2 the left (trailer).
-     DOM order stays trailer-first so mobile stacks with the player on top.
-     Both items get an explicit row too: with column-only placement the
-     auto-placement cursor advances past row 1 after the first item and
-     drops the second item onto row 2, leaving a staggered layout. */
-  .how-copy {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .trailer-media {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
+  /* The trailer is full-width: the video is the hero of this section and
+     the 3 step cards sit in a row below it. DOM order is trailer-first
+     so mobile stacks with the player on top. */
   .steps {
     grid-template-columns: repeat(3, 1fr);
   }

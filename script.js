@@ -20,8 +20,9 @@ document.documentElement.classList.add('js-anim');
    CONCEPT placeholder from the design concept, not the real length. */
 
 /* ---------- Trailer player ---------- */
-/* Muted until clicked, then plays with sound. The button shows a pause
-   icon while playing and fades out until hover. */
+/* The play/pause toggle lives in inline onclick handlers on the button and
+   the video itself, so it works even if this file loads stale from cache.
+   This block only keeps the button icon in sync with the video state. */
 const trailerVideo = document.getElementById("trailerPlayer");
 const trailerPlayBtn = document.getElementById("trailerPlayBtn");
 if (trailerVideo && trailerPlayBtn) {
@@ -32,16 +33,6 @@ if (trailerVideo && trailerPlayBtn) {
     trailerPlayBtn.classList.toggle("is-playing", playing);
     trailerPlayBtn.setAttribute("aria-label", playing ? "إيقاف التريلر" : "تشغيل التريلر");
   };
-  const toggleTrailer = () => {
-    if (trailerVideo.paused) {
-      trailerVideo.muted = false;
-      trailerVideo.play();
-    } else {
-      trailerVideo.pause();
-    }
-  };
-  trailerPlayBtn.addEventListener("click", toggleTrailer);
-  trailerVideo.addEventListener("click", toggleTrailer);
   trailerVideo.addEventListener("play", () => setTrailerBtn(true));
   trailerVideo.addEventListener("pause", () => setTrailerBtn(false));
   trailerVideo.addEventListener("ended", () => setTrailerBtn(false));
