@@ -577,11 +577,10 @@ html[dir="ltr"] .cta-chev {
   font-size: 0.85em;
 }
 
-/* Hero visual: glowing glass flow panel with a robot above it, orbit rings
-   behind it and two floating chips, as in the new hero reference. The panel
-   itself is LTR (dir="ltr" in the markup): title left, Live chip right,
-   nodes flow envelope -> AI -> check left to right. The gentle float moves
-   the whole composition (robot, rings, panel) together. */
+/* Hero visual: session-list panel with a robot above it, orbit rings
+   behind it and two floating chips. The panel is RTL (the site's default):
+   header label on the right, "٨ جلسات" chip on the left. The gentle float
+   moves the whole composition (robot, rings, panel) together. */
 .flow-visual {
   position: relative;
   padding-top: 120px;
@@ -615,7 +614,7 @@ html.js-anim .flow-visual {
 
 .flow-ring.ring-a {
   width: 116%;
-  height: 320px;
+  height: 400px;
   left: -8%;
   top: 100px;
   transform: rotate(-7deg);
@@ -623,7 +622,7 @@ html.js-anim .flow-visual {
 
 .flow-ring.ring-b {
   width: 110%;
-  height: 280px;
+  height: 360px;
   left: -5%;
   top: 120px;
   transform: rotate(6deg);
@@ -696,180 +695,89 @@ html.js-anim .chip-chart {
   50% { transform: translateY(-6px); }
 }
 
-.flow-card {
+/* Session-list panel: the 8 sessions of the course, replacing the old
+   automation-flow card. Compact glass panel: translucent white fill,
+   hairline white border, 18px padding, 10px gaps between rows. */
+.sessions-card {
   position: relative;
   z-index: 1;
   width: 100%;
-  min-height: 250px;
-  border-radius: 24px;
-  background: linear-gradient(160deg, rgba(38, 110, 220, 0.55), rgba(10, 31, 69, 0.78));
-  border: 1.5px solid rgba(125, 211, 252, 0.55);
-  box-shadow:
-    0 0 0 1px rgba(56, 189, 248, 0.22),
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 48px rgba(56, 130, 246, 0.35);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  padding: 20px 22px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 18px;
   color: var(--white);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
 }
 
-.flow-head {
+.sessions-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 10px;
 }
 
-.flow-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
+.sessions-title {
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #cfe3ff;
+  color: #fff;
 }
 
-.flow-title-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
-}
-
-.flow-live {
+.sessions-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #22c55e;
-  color: #fff;
-  font-size: 11px;
+  background: rgba(232, 180, 74, 0.16);
+  border: 1px solid rgba(232, 180, 74, 0.45);
+  color: var(--gold);
+  font-size: 12px;
   font-weight: 700;
-}
-
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff;
-}
-
-html.js-anim .live-dot {
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-.flow-nodes {
-  display: flex;
-  align-items: flex-start;
-}
-
-.flow-node {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-html.js-anim .flow-node {
-  animation: flow-rise 0.6s var(--ease) both;
-}
-
-html.js-anim .flow-node:nth-child(3) {
-  animation-delay: 0.1s;
-}
-
-html.js-anim .flow-node:nth-child(5) {
-  animation-delay: 0.2s;
-}
-
-@keyframes flow-rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.flow-icon {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(140, 210, 255, 0.55);
-  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45), inset 0 0 12px rgba(56, 189, 248, 0.25);
-  display: grid;
-  place-items: center;
-  color: #dff3ff;
-}
-
-.flow-icon svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.flow-label {
-  font-size: 11px;
-  color: #c7d6f2;
   white-space: nowrap;
 }
 
-/* Glowing arrow between the nodes, as in the reference (replaces the old
-   dashed line with its travelling light). */
-.flow-arrow {
-  flex: 1;
+.sessions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.session-row:first-child {
+  padding-top: 0;
+}
+
+.session-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.hero-session-num {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--gold);
   display: grid;
   place-items: center;
-  color: #38bdf8;
-  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.flow-arrow svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
-}
-
-.flow-text {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: #dbeafe;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  padding: 8px 16px;
-}
-
-.flow-bolt {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  fill: #fbbf24;
+.session-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
 }
 
 /* ===== Trailer + how it works ===== */
